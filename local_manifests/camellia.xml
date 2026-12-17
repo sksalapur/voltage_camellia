@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<manifest>
+  <remote name="sksalapur" fetch="https://github.com/sksalapur" />
+  <remote name="github" fetch="https://github.com" />
+
+  <!-- Device, Kernel, Connectivity Modules, IMS, Vendor Blobs (sksalapur VoltageOS 17 forks) -->
+  <project path="device/xiaomi/camellia" name="android_device_xiaomi_camellia" remote="sksalapur" revision="voltage-17" />
+  <project path="device/xiaomi/miuicamera-camellia" name="android_device_xiaomi_miuicamera-camellia" remote="sksalapur" revision="voltage-17" />
+  <project path="kernel/xiaomi/camellia" name="android_kernel_xiaomi_camellia" remote="sksalapur" revision="voltage-17" />
+  <project path="kernel/xiaomi/vendor" name="android_kernel_modules_xiaomi_camellia" remote="sksalapur" revision="voltage-17" />
+  <project path="vendor/mediatek/ims" name="android_vendor_mediatek_ims" remote="sksalapur" revision="voltage-17" />
+  <project path="vendor/xiaomi/camellia" name="proprietary_vendor_xiaomi_camellia" remote="sksalapur" revision="voltage-17" />
+  <project path="vendor/xiaomi/miuicamera-camellia" name="proprietary_vendor_xiaomi_miuicamera-camellia" remote="sksalapur" revision="voltage-17" />
+
+  <!-- MediaTek Common Trees -->
+  <project path="device/mediatek/sepolicy_vndr" name="android_device_mediatek_sepolicy_vndr" remote="sksalapur" revision="voltage-17" />
+  <project path="hardware/mediatek" name="LineageOS/android_hardware_mediatek" remote="github" revision="lineage-24.0" />
+
+  <!-- Patched VoltageOS 17 platform repos -->
+  <remove-project name="vendor_voltage" />
+  <project path="vendor/voltage" name="vendor_voltage" remote="sksalapur" revision="voltage-17" />
+
+  <remove-project name="bootable_recovery" />
+  <project path="bootable/recovery" name="bootable_recovery" remote="sksalapur" revision="voltage-17" />
+
+  <remove-project name="frameworks_av" />
+  <project path="frameworks/av" name="frameworks_av" remote="sksalapur" revision="voltage-17" />
+
+  <remove-project name="hardware_interfaces" />
+  <project path="hardware/interfaces" name="hardware_interfaces" remote="sksalapur" revision="voltage-17" />
+
+  <remove-project name="hardware_voltage_interfaces" />
+  <project path="hardware/voltage/interfaces" name="hardware_voltage_interfaces" remote="sksalapur" revision="voltage-17" />
+
+  <remove-project name="packages_apps_FMRadio" />
+  <project path="packages/apps/FMRadio" name="packages_apps_FMRadio" remote="sksalapur" revision="voltage-17" />
+
+  <remove-project name="packages_modules_Bluetooth" />
+  <project path="packages/modules/Bluetooth" name="packages_modules_Bluetooth" remote="sksalapur" revision="voltage-17" />
+
+  <remove-project name="packages_modules_Wifi" />
+  <project path="packages/modules/Wifi" name="packages_modules_Wifi" remote="sksalapur" revision="voltage-17" />
+</manifest>
