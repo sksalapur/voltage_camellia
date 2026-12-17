@@ -27,7 +27,6 @@ Manifest repository, build guide, and device-specific change ledger for **Unoffi
 
 ### Minor Known Behaviors
 - **Double-Tap-to-Wake right after Double-Tap-to-Sleep:** Waiting ~0.6 s after the screen goes off allows DT2W to trigger cleanly; tapping immediately (< ~0.55 s) lands inside Android's 400 ms `ColorFade` screen-off animation + panel `120 ms` sleep + `nvt_ts_tp_suspend()` (`0x13`) transition before touch wakeup gestures arm.
-- **QS Pulldown Live Blur:** VoltageOS enables live cross-window/shade blur (`TARGET_ENABLE_BLUR=true`) on the 2-core Mali-G57 MC2 at 90 Hz (`debug.sf.enable_gl_backpressure=1`), which can cause occasional frame drops on rapid shade swipes.
 
 ---
 
@@ -37,7 +36,7 @@ All forked platform, device, kernel, and camera trees live on branch **`voltage-
 
 | Tree Path | Repository | Summary of Changes |
 |---|---|---|
-| `device/xiaomi/camellia` | [android_device_xiaomi_camellia](https://github.com/sksalapur/android_device_xiaomi_camellia) | VoltageOS 17 (`cp2a`) bring-up, `mtk_5g_sa` NR SA helper, `config_hotswapCapable`, prebuilt `MiRemote`, `MiuiCamera` hooks, maintainer `SettingsOverlay` |
+| `device/xiaomi/camellia` | [android_device_xiaomi_camellia](https://github.com/sksalapur/android_device_xiaomi_camellia) | VoltageOS 17 (`cp2a`) bring-up, `mtk_5g_sa` NR SA helper, `config_hotswapCapable`, QS blur/SurfaceFlinger/PowerHAL tuning, prebuilt `MiRemote`, `MiuiCamera` hooks, maintainer `SettingsOverlay` |
 | `device/xiaomi/miuicamera-camellia` | [android_device_xiaomi_miuicamera-camellia](https://github.com/sksalapur/android_device_xiaomi_miuicamera-camellia) | MIUI 14 Camera Android 17 integration, `Surface::connect` vtable analysis, `classes4.dex` stubs, SELinux `platform_app` policy, `ApertureOverlayCamellia` |
 | `kernel/xiaomi/camellia` | [android_kernel_xiaomi_camellia](https://github.com/sksalapur/android_kernel_xiaomi_camellia) | `4.14.357-openela` + Linux 5.10 BPF + `CONFIG_KALLSYMS_ALL=y`, APatch compat, LLVM incremental fix, NT36672C/FT8722 recovery touch |
 | `kernel/xiaomi/vendor` | [android_kernel_modules_xiaomi_camellia](https://github.com/sksalapur/android_kernel_modules_xiaomi_camellia) | Out-of-tree MT6833 Wi-Fi/BT/GPS/FM/WMT/FEM connectivity kernel modules |
@@ -102,4 +101,4 @@ All forked platform, device, kernel, and camera trees live on branch **`voltage-
 - **[Aryan Sinha (techyminati)](https://github.com/techyminati)** — `android_vendor_mediatek_ims` unified MTK IMS package.
 - **[VoltageOS](https://github.com/VoltageOS)** & **[LineageOS](https://github.com/LineageOS)** — ROM sources, recovery, and MediaTek common HALs.
 - **Xiaomi / MiCode (`camellian-t-oss`)** — Stock kernel sources, MIUI 14 `V14.0.6.0` blobs, `MiRemote`, and `MiuiCamera`.
-- **[sksalapur](https://github.com/sksalapur)** — VoltageOS 17 (`cp2a`) port, APatch/`KALLSYMS_ALL`, recovery touch & DRM fix, 5G NR SA helper, SIM hotswap fix, `SimpleDeviceConfig` fix, `MiRemote` & MIUI 14 Camera Android 17 port.
+- **[sksalapur](https://github.com/sksalapur)** — VoltageOS 17 (`cp2a`) port, APatch/`KALLSYMS_ALL`, recovery touch & DRM fix, 5G NR SA helper, SIM hotswap fix, QS blur/SurfaceFlinger/PowerHAL tuning, `SimpleDeviceConfig` fix, `MiRemote` & MIUI 14 Camera Android 17 port.
