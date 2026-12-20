@@ -1,6 +1,11 @@
 # VoltageOS 17 for Xiaomi Redmi Note 10 5G / Redmi Note 10T 5G / POCO M3 Pro 5G (`camellia`)
 
-Manifest repository, build guide, and device-specific change ledger for **Unofficial VoltageOS 17** (`voltage-6.4`, Android 17 / `cp2a`) on MediaTek MT6833 (`camellia` / `camellian` / `camelliap` / `camellianp`), built on top of [cristidclxvi](https://github.com/cristidclxvi)'s LineageOS 24.0 trees and [VoltageOS](https://github.com/VoltageOS).
+Manifest repository, build guide, and device-specific change ledger for **Unofficial VoltageOS 6.4** (Android 17 / `cp2a`) on MediaTek MT6833 (`camellia` / `camellian` / `camelliap` / `camellianp`), built on top of [cristidclxvi](https://github.com/cristidclxvi)'s LineageOS 24.0 trees and [VoltageOS](https://github.com/VoltageOS).
+
+**Release:** [v6.4-20261217-0213](https://github.com/sksalapur/voltage_camellia/releases/tag/v6.4-20261217-0213)  
+**Build:** `voltage-6.4-camellia-20261217-0213-UNOFFICIAL`  
+**Build date:** 17 December 2026 · **Security patch:** 1 December 2026  
+**Kernel:** `4.14.357-openela-perf-g485492fa315c`
 
 ---
 
@@ -15,6 +20,24 @@ Manifest repository, build guide, and device-specific change ledger for **Unoffi
 | M2103K19PG | POCO M3 Pro 5G (Global) | `camellianp` |
 
 ---
+
+## VoltageOS 6.4 Test Status
+
+| Model | Device | SKU | Status on this release |
+|---|---|---|---|
+| M2103K19I | Redmi Note 10T 5G (India) | `camellia` | **Tested** |
+| M2103K19C | Redmi Note 10 5G (China) | `camellia` | Unverified |
+| M2103K19G | Redmi Note 10 5G (Global) | `camellian` | Unverified |
+| M2103K19PI | POCO M3 Pro 5G (India) | `camelliap` | Unverified |
+| M2103K19PG | POCO M3 Pro 5G (Global) | `camellianp` | Unverified |
+
+Only M2103K19I has been tested on VoltageOS 6.4. M2103K19C was tested previously by cristidclxvi on the upstream LineageOS bring-up; this does not constitute a test of this VoltageOS release.
+
+### Hardware notes and known issues
+- NFC hardware is absent on `camellia` (China/India) and `camelliap` (India); this is expected, not a ROM bug. Global `camellian` and `camellianp` have NFC hardware, but global NFC is untested on Android 17.
+- MIUI Camera is verified on M2103K19I. It has not been independently verified on `camelliap` or `camellianp`.
+- FM Radio is untested on VoltageOS 6.4.
+- DT2W immediately after DT2S may not register; wait approximately 0.6 seconds after the screen turns off.
 
 ## What Works (Tested on `M2103K19I`)
 
@@ -52,7 +75,7 @@ All forked platform, device, kernel, and camera trees live on branch **`voltage-
 | `packages/modules/Wifi` | [packages_modules_Wifi](https://github.com/sksalapur/packages_modules_Wifi) | MTK `configureChip` quirk, country-code HAL fallback, SoftAP/STA channel sharing |
 | `hardware/mediatek` | [LineageOS/android_hardware_mediatek](https://github.com/LineageOS/android_hardware_mediatek) | Unmodified `lineage-24.0` upstream MediaTek HAL interfaces |
 
-> **Private Proprietary Repos:** `vendor/xiaomi/camellia` ([proprietary_vendor_xiaomi_camellia](https://github.com/sksalapur/proprietary_vendor_xiaomi_camellia)) and `vendor/xiaomi/miuicamera-camellia` ([proprietary_vendor_xiaomi_miuicamera-camellia](https://github.com/sksalapur/proprietary_vendor_xiaomi_miuicamera-camellia)) are private. Public builders should comment out those two entries in `camellia.xml` and run `./extract-files.py` against stock MIUI 14 (`V14.0.6.0.TKSMIXM` and `V14.0.6.0.TKSINXM`).
+> **Private proprietary repositories:** `vendor/xiaomi/camellia` ([proprietary_vendor_xiaomi_camellia](https://github.com/sksalapur/proprietary_vendor_xiaomi_camellia)) and `vendor/xiaomi/miuicamera-camellia` ([proprietary_vendor_xiaomi_miuicamera-camellia](https://github.com/sksalapur/proprietary_vendor_xiaomi_miuicamera-camellia)) remain private. Their two entries are commented out in the public `camellia.xml`. Builders with authorized access may uncomment them. Public builders must leave them commented and prepare/extract the required blobs from stock MIUI 14 Android 13 (`V14.0.x` / `V14.0.6.0`) firmware for the target SKU instead.
 
 ---
 
@@ -63,33 +86,69 @@ All forked platform, device, kernel, and camera trees live on branch **`voltage-
    mkdir voltage-17 && cd voltage-17
    repo init -u https://github.com/VoltageOS/manifest.git -b 17 --git-lfs
    ```
-2. **Add the local manifest and clone Clang `r383902` (required for the 4.14 kernel):**
+2. **Download the local manifest:**
    ```bash
    mkdir -p .repo/local_manifests
-   cp /path/to/local_manifests/camellia.xml .repo/local_manifests/camellia.xml
+   curl -fsSL https://raw.githubusercontent.com/sksalapur/voltage_camellia/voltage-17/local_manifests/camellia.xml -o .repo/local_manifests/camellia.xml
+   ```
+3. **Before repo sync, verify the manifest and prepare proprietary blobs.** The two private project entries are commented out in the public manifest. Leave them commented for unauthenticated public builds; builders with authorized access may uncomment them. Public builders must obtain matching stock MIUI 14 Android 13 (`V14.0.x` / `V14.0.6.0`) firmware for the target SKU and prepare the vendor blob source locally. Do not expect private repositories to sync without authorization.
+4. **Synchronize sources only after the manifest and firmware/blob preparation:**
+   ```bash
    repo sync -c --no-clone-bundle --no-tags -j$(nproc)
-
+   ```
+5. **Extract blobs (public builders).** After sync, use the device tree's `extract-files.py` workflow with the prepared stock MIUI 14 firmware/device source to populate `vendor/xiaomi/camellia` and `vendor/xiaomi/miuicamera-camellia`. Do not redistribute proprietary blobs unless authorized.
+6. **Clone Clang `r383902` (required for the 4.14 kernel):**
+   ```bash
    git clone --depth=1 -b android-12.1.0_r27 \
      https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86 \
      prebuilts/clang/host/linux-x86-r383902
    touch prebuilts/clang/host/linux-x86-r383902/.find-ignore
    ```
-3. **Provide proprietary blobs** (if you don't have access to the two private vendor repos, extract them with `extract-files.py` in `device/xiaomi/camellia` and `device/xiaomi/miuicamera-camellia`).
-4. **Build:**
+7. **Build:**
    ```bash
    source build/envsetup.sh
    lunch voltage_camellia-cp2a-userdebug
    mka bacon
    ```
-5. **Flashing (Clean Flash / Sideload):**
+
+## Flashing VoltageOS 6.4 (clean flash)
+
+Required firmware: stock MIUI 14 Android 13 (`V14.0.x` / `V14.0.6.0`). This device uses recovery-as-boot: recovery is included in `boot.img`; there is no separate `recovery.img` or `vendor_boot.img`.
+
+Use the matching images from the [VoltageOS 6.4 release](https://github.com/sksalapur/voltage_camellia/releases/tag/v6.4-20261217-0213):
+
+```bash
+fastboot flash dtbo dtbo.img
+fastboot flash vbmeta vbmeta.img
+fastboot flash vbmeta_system vbmeta_system.img
+fastboot flash vbmeta_vendor vbmeta_vendor.img
+fastboot flash boot boot.img
+fastboot reboot recovery
+```
+
+In VoltageOS Recovery:
+1. Select **Factory Reset -> Format data / factory reset**.
+2. Select **Apply update -> Apply from ADB** and run:
    ```bash
-   fastboot flash boot boot.img
-   fastboot reboot recovery
-   # In recovery: Factory reset -> Format data / factory reset, then Apply update -> Apply from ADB:
-   adb sideload voltage-6.4-camellia-*.zip
+   adb sideload voltage-6.4-camellia-20261217-0213-UNOFFICIAL.zip
    ```
+3. At the post-sideload A/B prompt, select **No** for Vanilla without GApps or the preferred **Sandboxed Google Play** route. Boot Android and install the GrapheneOS App Store; use its Setup Wizard offer to install Sandboxed Google Play.
+4. Select **Yes** only if immediately sideloading **MindTheGapps (Android 17, ARM64)** after recovery reboots. Then select Apply update -> Apply from ADB, sideload MindTheGapps, and reboot system.
+
+**Never combine Sandboxed Google Play with MindTheGapps. Choose one method only.** MindTheGapps must be installed before the first Android boot. The ROM is testkey-signed: keep the bootloader unlocked and never relock it. Verify downloaded files using the release SHA-256 checksums. For APatch, patch the matching `boot.img` from this exact build (`4.14.357-openela-perf-g485492fa315c`).
+
+### Updates / OTA
+
+Updates are **manual only**. There is no OTA JSON and no OTA updater support for this release.
 
 ---
+
+## GPLv2 Kernel Sources
+
+- **Kernel source, branch `voltage-17`:** https://github.com/sksalapur/android_kernel_xiaomi_camellia/tree/voltage-17
+- **Exact kernel commit used for this release:** https://github.com/sksalapur/android_kernel_xiaomi_camellia/commit/485492fa315c311bbe390e7910fcf2b7a884ce3d
+- **Kernel GPL-2.0 license:** https://github.com/sksalapur/android_kernel_xiaomi_camellia/blob/voltage-17/COPYING
+- **Connectivity kernel modules:** https://github.com/sksalapur/android_kernel_modules_xiaomi_camellia/tree/voltage-17
 
 ## Credits & Acknowledgments
 
