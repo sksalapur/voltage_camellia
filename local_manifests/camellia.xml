@@ -9,8 +9,12 @@
   <project path="kernel/xiaomi/camellia" name="android_kernel_xiaomi_camellia" remote="sksalapur" revision="voltage-17" />
   <project path="kernel/xiaomi/vendor" name="android_kernel_modules_xiaomi_camellia" remote="sksalapur" revision="voltage-17" />
   <project path="vendor/mediatek/ims" name="android_vendor_mediatek_ims" remote="sksalapur" revision="voltage-17" />
-  <project path="vendor/xiaomi/camellia" name="proprietary_vendor_xiaomi_camellia" remote="sksalapur" revision="voltage-17" />
-  <project path="vendor/xiaomi/miuicamera-camellia" name="proprietary_vendor_xiaomi_miuicamera-camellia" remote="sksalapur" revision="voltage-17" />
+
+  <!-- Private proprietary repos: builders with access may uncomment these entries.
+       Public builders must leave them commented out and extract the required blobs
+       from stock MIUI 14 firmware instead. -->
+  <!-- <project path="vendor/xiaomi/camellia" name="proprietary_vendor_xiaomi_camellia" remote="sksalapur" revision="voltage-17" /> -->
+  <!-- <project path="vendor/xiaomi/miuicamera-camellia" name="proprietary_vendor_xiaomi_miuicamera-camellia" remote="sksalapur" revision="voltage-17" /> -->
 
   <!-- MediaTek Common Trees -->
   <project path="device/mediatek/sepolicy_vndr" name="android_device_mediatek_sepolicy_vndr" remote="sksalapur" revision="voltage-17" />
