@@ -157,4 +157,3 @@ Updates are **manual only**. There is no OTA JSON and no OTA updater support for
 - **[Aryan Sinha (techyminati)](https://github.com/techyminati)** — `android_vendor_mediatek_ims` unified MTK IMS package.
 - **[VoltageOS](https://github.com/VoltageOS)** & **[LineageOS](https://github.com/LineageOS)** — ROM sources, recovery, and MediaTek common HALs.
 - **Xiaomi / MiCode (`camellian-t-oss`)** — Stock kernel sources, MIUI 14 `V14.0.6.0` blobs, `MiRemote`, and `MiuiCamera`.
-- **[sksalapur](https://github.com/sksalapur)** — VoltageOS 17 (`cp2a`) port, APatch/`KALLSYMS_ALL`, recovery touch & DRM fix, 5G NR SA helper, SIM hotswap fix, QS blur/SurfaceFlinger/PowerHAL tuning, `SimpleDeviceConfig` fix, `MiRemote` & MIUI 14 Camera Android 17 port.
