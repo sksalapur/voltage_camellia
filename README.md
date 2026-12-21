@@ -48,9 +48,6 @@ Only M2103K19I has been tested on VoltageOS 6.4. M2103K19C was tested previously
 - **Hardware & Power:** Side fingerprint sensor, auto-brightness, 90 Hz / 60 Hz display, HBM / LiveDisplay Outdoor mode, 18 W USB-C PD charging, fast charge & bypass charging control, hardware sensors, IR blaster (`consumerir` HAL + prebuilt `MiRemote`)
 - **Root-ready Kernel:** Linux `4.14.357-openela` with Linux 5.10 BPF backport, `CONFIG_KALLSYMS_ALL=y`, and APatch/KernelPatch 4.14 compatibility (ROM ships unrooted; APatch patching supported directly on `boot.img`)
 
-### Minor Known Behaviors
-- **Double-Tap-to-Wake right after Double-Tap-to-Sleep:** Waiting ~0.6 s after the screen goes off allows DT2W to trigger cleanly; tapping immediately (< ~0.55 s) lands inside Android's 400 ms `ColorFade` screen-off animation + panel `120 ms` sleep + `nvt_ts_tp_suspend()` (`0x13`) transition before touch wakeup gestures arm.
-
 ---
 
 ## Repository Map
