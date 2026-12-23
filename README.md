@@ -2,15 +2,24 @@
 
 Manifest repository, build guide, and device-specific change ledger for **Unofficial VoltageOS 6.4** (Android 17 / `cp2a`) on MediaTek MT6833 (`camellia` / `camellian` / `camelliap` / `camellianp`), built on top of [cristidclxvi](https://github.com/cristidclxvi)'s LineageOS 24.0 trees and [VoltageOS](https://github.com/VoltageOS).
 
-**Release:** [v6.4-20261223-1259](https://github.com/sksalapur/voltage_camellia/releases/tag/v6.4-20261223-1259) · **Kernel Release:** [flux-6.6-v1.1](https://github.com/sksalapur/kernel_xiaomi_mt6833/releases/tag/flux-6.6-v1.1)  
-**Build:** `voltage-6.4-camellia-20261223-1259-UNOFFICIAL`  
+**Release:** [v6.4-20261223-1654](https://github.com/sksalapur/voltage_camellia/releases/tag/v6.4-20261223-1654) · **Kernel Release:** [flux-6.6-v1.1](https://github.com/sksalapur/kernel_xiaomi_mt6833/releases/tag/flux-6.6-v1.1)  
+**Build:** `voltage-6.4-camellia-20261223-1654-UNOFFICIAL`  
 **Build date:** 23 December 2026 · **Security patch:** 1 December 2026  
 **Kernel:** **`FLUX v1.1` `6.6.30-Flux-v1.1-gfb59084c4438`** *(optional root zip: `6.6.30-Flux-KSU-v1.1-gfb59084c4438-dirty`)*
 
-> [!WARNING]
-> **Required Post-Flash Setting — Network Location (GPS):** VoltageOS defaults *Network location* to **`Off`** for privacy. For fast indoor / Wi-Fi / cell-assisted location fixes, enable:
-> **Settings → Location → Location services → Network location → `GrapheneOS Apple proxy`**
-> *(Pure outdoor satellite GPS already works even with it off — verified `22` satellites, `2.0 m` peak / `4.66 m` mean accuracy, `6.61 s` mean TTFF completely offline.)*
+> [!NOTE]
+> **New in `v6.4-20261223-1654`:** Built-in **OTA updates** (**Settings → System → System updates**, hosted on GitHub), smoother **`0.6x` animations** by default, **`GrapheneOS Apple proxy` (`network_location=2`) enabled by default** on first boot (for fast indoor location — turn it off anytime under *Settings → Location → Location services → Network location* if you prefer strict offline privacy), **fixed `0–255` auto-brightness curve** (no longer pinned to `100%` above `8 lux`), plus dead `init` and fingerprint `dontaudit` cleanups. All device-tree only — zero changes to upstream VoltageOS or `FLUX 6.6 v1.1`.
+
+---
+
+## Key Highlights *(Included Since Initial Release)*
+
+Core device features built into every release of this ROM:
+
+- **MIUI 14 Camera (`MiuiCamera`) + `Aperture` Dual Support:** Full MIUI 14 Camera (`V14.0.6.0.TKSINXM` — 48 MP main, 8 MP front, macro, portrait, 120 fps slow-motion `HSR_120`) integrated right alongside LineageOS `Aperture` (with macro/auxiliary lenses unlocked via `ApertureOverlayCamellia`).
+- **Prebuilt IR Blaster App (`MiRemote`):** Ships Xiaomi's `MiRemote` app out of the box (since Play Store marks older MIUI IR apps incompatible on Android 17).
+- **5G NR Standalone (SA) Support & SIM Hot-Swap:** Enables `config_telephony5gStandalone=true` plus the `mtk_5g_sa` boot helper (`AT+E5GOPT=7`) so 5G NR SA attaches reliably at boot without manual `*#*#4636#*#*` toggles (verified live on Jio True5G NR SA Band 78), alongside `config_hotswapCapable=true`.
+- **Touchscreen Support in AOSP / VoltageOS Recovery:** Enables touchscreen input inside recovery-as-boot across **`NT36672C`**, **`NT36672D`**, and **`FT8722`** panels (`c4f935356` on `FLUX` 6.6 with 5 bundled recovery touch firmwares; `c88153013f53` on legacy 4.14), paired with the `minui` DRM connector/CRTC null-guard fix (`85bcd136` in `bootable/recovery`).
 
 ---
 
@@ -146,7 +155,7 @@ All forked platform, device, kernel, and camera trees live on branch **`voltage-
 
 Required firmware: stock MIUI 14 Android 13 (`V14.0.x` / `V14.0.6.0`). This device uses recovery-as-boot: recovery is included in `boot.img`; there is no separate `recovery.img` or `vendor_boot.img`.
 
-Use the matching images from the [VoltageOS 6.4 release (`v6.4-20261223-1259`)](https://github.com/sksalapur/voltage_camellia/releases/tag/v6.4-20261223-1259):
+Use the matching images from the [VoltageOS 6.4 release (`v6.4-20261223-1654`)](https://github.com/sksalapur/voltage_camellia/releases/tag/v6.4-20261223-1654):
 
 ```bash
 fastboot flash dtbo dtbo.img
@@ -161,7 +170,7 @@ In VoltageOS Recovery:
 1. Select **Factory Reset -> Format data / factory reset** *(for clean flash; **upgrading from `v6.4-20261222-0746` or `v6.4-20261217-0213`** can dirty flash via `adb sideload` directly — always flash the full ROM zip before using AnyKernel3 zips)*.
 2. Select **Apply update -> Apply from ADB** and run:
    ```bash
-   adb sideload voltage-6.4-camellia-20261223-1259-UNOFFICIAL.zip
+   adb sideload voltage-6.4-camellia-20261223-1654-UNOFFICIAL.zip
    ```
 3. At the post-sideload A/B prompt, select **No** for Vanilla without GApps or the preferred **Sandboxed Google Play** route. Boot Android and install the GrapheneOS App Store; use its Setup Wizard offer to install Sandboxed Google Play.
 4. Select **Yes** only if immediately sideloading **MindTheGapps (Android 17, ARM64)** after recovery reboots. Then select Apply update -> Apply from ADB, sideload MindTheGapps, and reboot system.
@@ -175,7 +184,7 @@ In VoltageOS Recovery:
 
 ### Updates / OTA
 
-Updates are **manual only**. There is no OTA JSON and no OTA updater support for this release.
+Starting with **`v6.4-20261223-1654`**, **OTA updates are supported** via **Settings → System → System updates** (backed by [`ota/camellia.json`](https://raw.githubusercontent.com/sksalapur/voltage_camellia/voltage-17/ota/camellia.json) and GitHub Releases). Existing builds earlier than `1654` need one manual sideload to get the Updater app; every release after that arrives automatically in System updates. *(Note: OTA updates replace `boot.img` with unrooted `FLUX-base`, so `FLUX-KSU` / Magisk / APatch users should re-flash their root zip/boot image after updating.)*
 
 ---
 

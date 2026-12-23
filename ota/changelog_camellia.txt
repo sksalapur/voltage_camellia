@@ -1,0 +1,15 @@
+VoltageOS 6.4 (20261223-1654) — camellia (FLUX 6.6 v1.1)
+========================================================
+- Added built-in OTA update support (Settings -> System -> System updates) via GitHub Releases
+- Defaulted all three animation scales (window, transition, animator) to 0.6x once on first boot
+- Defaulted Network location to GrapheneOS Apple proxy (2) once on first boot for indoor fixes
+  (still user-toggleable under Settings -> Location -> Location services -> Network location)
+- Fixed auto-brightness curve scale (0-4095 -> 0-255 in FrameworksResOverlayCamellia; no longer
+  clamped to 100% above 8 lux)
+- Removed dead mmcblk0 and unused lcd-backlight trigger writes from init.mt6833*.rc
+- Silenced harmless hal_fingerprint_default SELinux probe denials (dontaudit only)
+- Ships frozen FLUX 6.6 v1.1 kernel (6.6.30-Flux-v1.1-gfb59084c4438, unchanged)
+Core features carried forward since initial release:
+- MIUI 14 Camera + Aperture, prebuilt MiRemote, 5G NR SA support
+  (mtk_5g_sa AT+E5GOPT=7) + SIM hot-swap, and touchscreen support in AOSP/VoltageOS
+  recovery (NT36672C/D & FT8722 + minui DRM null-guard fix)

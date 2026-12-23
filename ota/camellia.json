@@ -1,0 +1,15 @@
+{
+  "response": [
+    {
+      "maintainer": "sksalapur",
+      "oem": "Xiaomi",
+      "device": "camellia",
+      "filename": "voltage-6.4-camellia-20261223-1654-UNOFFICIAL.zip",
+      "download": "https://github.com/sksalapur/voltage_camellia/releases/download/v6.4-20261223-1654/voltage-6.4-camellia-20261223-1654-UNOFFICIAL.zip",
+      "timestamp": 1798044476,
+      "md5": "766c8b46fda1fe5af4b87dbc5a2ad865",
+      "size": 1308277144,
+      "version": "6.4"
+    }
+  ]
+}
