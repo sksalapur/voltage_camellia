@@ -2,10 +2,10 @@
 
 Manifest repository, build guide, and device-specific change ledger for **Unofficial VoltageOS 6.4** (Android 17 / `cp2a`) on MediaTek MT6833 (`camellia` / `camellian` / `camelliap` / `camellianp`), built on top of [cristidclxvi](https://github.com/cristidclxvi)'s LineageOS 24.0 trees and [VoltageOS](https://github.com/VoltageOS).
 
-**Release:** [v6.4-20261222-0746](https://github.com/sksalapur/voltage_camellia/releases/tag/v6.4-20261222-0746) · **Kernel Release:** [flux-6.6-v1.0](https://github.com/sksalapur/kernel_xiaomi_mt6833/releases/tag/flux-6.6-v1.0)  
-**Build:** `voltage-6.4-camellia-20261222-0746-UNOFFICIAL`  
-**Build date:** 22 December 2026 · **Security patch:** 1 December 2026  
-**Kernel:** **`FLUX` `6.6.30-Flux-gc6666882bd13-dirty`** *(optional root zip: `6.6.30-Flux-KSU-gc6666882bd13-dirty`)*
+**Release:** [v6.4-20261223-1204](https://github.com/sksalapur/voltage_camellia/releases/tag/v6.4-20261223-1204) · **Kernel Release:** [flux-6.6-v1.1](https://github.com/sksalapur/kernel_xiaomi_mt6833/releases/tag/flux-6.6-v1.1)  
+**Build:** `voltage-6.4-camellia-20261223-1204-UNOFFICIAL`  
+**Build date:** 23 December 2026 · **Security patch:** 1 December 2026  
+**Kernel:** **`FLUX v1.1` `6.6.30-Flux-gac19612c87a6`** *(optional root zip: `6.6.30-Flux-KSU-gac19612c87a6-dirty`)*
 
 ---
 
@@ -141,7 +141,7 @@ All forked platform, device, kernel, and camera trees live on branch **`voltage-
 
 Required firmware: stock MIUI 14 Android 13 (`V14.0.x` / `V14.0.6.0`). This device uses recovery-as-boot: recovery is included in `boot.img`; there is no separate `recovery.img` or `vendor_boot.img`.
 
-Use the matching images from the [VoltageOS 6.4 release (`v6.4-20261222-0746`)](https://github.com/sksalapur/voltage_camellia/releases/tag/v6.4-20261222-0746):
+Use the matching images from the [VoltageOS 6.4 release (`v6.4-20261223-1204`)](https://github.com/sksalapur/voltage_camellia/releases/tag/v6.4-20261223-1204):
 
 ```bash
 fastboot flash dtbo dtbo.img
@@ -153,10 +153,10 @@ fastboot reboot recovery
 ```
 
 In VoltageOS Recovery:
-1. Select **Factory Reset -> Format data / factory reset** *(for clean flash; **upgrading from `v6.4-20261217-0213` (4.14)** can dirty flash via `adb sideload` directly — always flash the full ROM zip before using AnyKernel3 zips)*.
+1. Select **Factory Reset -> Format data / factory reset** *(for clean flash; **upgrading from `v6.4-20261222-0746` or `v6.4-20261217-0213`** can dirty flash via `adb sideload` directly — always flash the full ROM zip before using AnyKernel3 zips)*.
 2. Select **Apply update -> Apply from ADB** and run:
    ```bash
-   adb sideload voltage-6.4-camellia-20261222-0746-UNOFFICIAL.zip
+   adb sideload voltage-6.4-camellia-20261223-1204-UNOFFICIAL.zip
    ```
 3. At the post-sideload A/B prompt, select **No** for Vanilla without GApps or the preferred **Sandboxed Google Play** route. Boot Android and install the GrapheneOS App Store; use its Setup Wizard offer to install Sandboxed Google Play.
 4. Select **Yes** only if immediately sideloading **MindTheGapps (Android 17, ARM64)** after recovery reboots. Then select Apply update -> Apply from ADB, sideload MindTheGapps, and reboot system.
