@@ -7,6 +7,11 @@ Manifest repository, build guide, and device-specific change ledger for **Unoffi
 **Build date:** 23 December 2026 · **Security patch:** 1 December 2026  
 **Kernel:** **`FLUX v1.1` `6.6.30-Flux-v1.1-gfb59084c4438`** *(optional root zip: `6.6.30-Flux-KSU-v1.1-gfb59084c4438-dirty`)*
 
+> [!WARNING]
+> **Required Post-Flash Setting — Network Location (GPS):** VoltageOS defaults *Network location* to **`Off`** for privacy. For fast indoor / Wi-Fi / cell-assisted location fixes, enable:
+> **Settings → Location → Location services → Network location → `GrapheneOS Apple proxy`**
+> *(Pure outdoor satellite GPS already works even with it off — verified `22` satellites, `2.0 m` peak / `4.66 m` mean accuracy, `6.61 s` mean TTFF completely offline.)*
+
 ---
 
 ## Why `FLUX` 6.6 Is a Huge Upgrade Over the Previous 4.14 Build
@@ -160,11 +165,6 @@ In VoltageOS Recovery:
    ```
 3. At the post-sideload A/B prompt, select **No** for Vanilla without GApps or the preferred **Sandboxed Google Play** route. Boot Android and install the GrapheneOS App Store; use its Setup Wizard offer to install Sandboxed Google Play.
 4. Select **Yes** only if immediately sideloading **MindTheGapps (Android 17, ARM64)** after recovery reboots. Then select Apply update -> Apply from ADB, sideload MindTheGapps, and reboot system.
-
-### Post-Flash Note: Location / Network Location (GPS)
-- **Indoor / fast location fix:** VoltageOS ships GrapheneOS's privacy-first location stack with **Network location** set to **`Off`** by default. After booting, enable:
-  **Settings → Location → Location services → Network location → `GrapheneOS Apple proxy`**
-- Pure outdoor satellite GPS already works even with Network location off (verified `22` satellites, `2.0 m` peak / `4.66 m` mean accuracy, `6.61 s` mean TTFF completely offline). Enabling `GrapheneOS Apple proxy` restores fast Wi-Fi/cell-assisted indoor fixes.
 
 ### Rooting (`FLUX-base` vs. `FLUX-KSU`)
 - **Magisk / APatch:** Patch `boot.img` from this exact release (`CONFIG_KALLSYMS_ALL=y` is enabled) and flash it via `fastboot flash boot <patched.img>`.
