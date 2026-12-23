@@ -161,6 +161,11 @@ In VoltageOS Recovery:
 3. At the post-sideload A/B prompt, select **No** for Vanilla without GApps or the preferred **Sandboxed Google Play** route. Boot Android and install the GrapheneOS App Store; use its Setup Wizard offer to install Sandboxed Google Play.
 4. Select **Yes** only if immediately sideloading **MindTheGapps (Android 17, ARM64)** after recovery reboots. Then select Apply update -> Apply from ADB, sideload MindTheGapps, and reboot system.
 
+### Post-Flash Note: Location / Network Location (GPS)
+- **Indoor / fast location fix:** VoltageOS ships GrapheneOS's privacy-first location stack with **Network location** set to **`Off`** by default. After booting, enable:
+  **Settings → Location → Location services → Network location → `GrapheneOS Apple proxy`**
+- Pure outdoor satellite GPS already works even with Network location off (verified `22` satellites, `2.0 m` peak / `4.66 m` mean accuracy, `6.61 s` mean TTFF completely offline). Enabling `GrapheneOS Apple proxy` restores fast Wi-Fi/cell-assisted indoor fixes.
+
 ### Rooting (`FLUX-base` vs. `FLUX-KSU`)
 - **Magisk / APatch:** Patch `boot.img` from this exact release (`CONFIG_KALLSYMS_ALL=y` is enabled) and flash it via `fastboot flash boot <patched.img>`.
 - **KernelSU (`FLUX-KSU`):** First boot into VoltageOS 6.4 (`FLUX-base`), then reboot to recovery and sideload **`FLUX-camellia-6.6-ksu-AnyKernel3.zip`**. Install **official KernelSU Manager (`me.weishu.kernelsu` v3.3.2)**. *(Ignore the harmless v3.0+ GKI notice inside the app — `FLUX-KSU` is compiled from source for `camellia`.)*
@@ -177,7 +182,7 @@ Updates are **manual only**. There is no OTA JSON and no OTA updater support for
 ## GPLv2 Kernel Sources
 
 - **`FLUX` 6.6 kernel source, branch `camellia-6.6`:** https://github.com/sksalapur/kernel_xiaomi_mt6833/tree/camellia-6.6
-- **Exact `FLUX` 6.6 commit used for this release:** https://github.com/sksalapur/kernel_xiaomi_mt6833/commit/23b5d69a5
+- **Exact `FLUX` 6.6 commit used for this release:** https://github.com/sksalapur/kernel_xiaomi_mt6833/commit/fb59084c4
 - **`FLUX` 6.6 GPL-2.0 license:** https://github.com/sksalapur/kernel_xiaomi_mt6833/blob/camellia-6.6/COPYING
 - **Legacy 4.14 kernel source, branch `voltage-17`:** https://github.com/sksalapur/android_kernel_xiaomi_camellia/tree/voltage-17
 - **Connectivity kernel modules (4.14):** https://github.com/sksalapur/android_kernel_modules_xiaomi_camellia/tree/voltage-17
