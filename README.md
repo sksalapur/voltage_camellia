@@ -27,7 +27,7 @@ Core device features built into every release of this ROM:
 
 This release replaces the aging **Linux 4.14** kernel with **`FLUX` (Linux 6.6.30)** — tuned specifically for `camellia` with factory debug bloat stripped. Here is what that actually changes in day-to-day use (even if you don't care about kernel internals):
 
-- **Smoother scrolling, app switching & Quick Settings:** Linux 6.6's **EEVDF** scheduler, faster `300 Hz` timer tick, MediaTek **`sugov_ext`**, live **`/dev/cpuctl` uclamp** (fixing Android 11 `schedtune` leftovers), and our open-source **ADPF (`AdpfMtkBridge`)** boost the exact UI thread you're interacting with before frames drop — then relax when idle.
+- **Smoother scrolling, app switching & Quick Settings:** Linux 6.6's **EEVDF** scheduler, faster `300 Hz` timer tick, **`schedutil`** default (A/B benchmark winner; MediaTek `cpufreq_sugov_ext.ko` bundled optional), live **`/dev/cpuctl` uclamp** (fixing Android 11 `schedtune` leftovers), and our open-source **ADPF (`AdpfMtkBridge`)** boost the exact UI thread you're interacting with before frames drop — then relax when idle.
 - **Much newer GPU driver (`Mali r32p1` → `r49p1`):** 17 releases newer ARM Mali Valhall graphics driver for better frame pacing, Vulkan support, and fewer stalls.
 - **Better multitasking on 6 GB RAM:** **MGLRU** memory management plus **two-stage ZRAM compression** (`lz4` for speed + `zstd` to compress idle apps more tightly) holds more background apps open.
 - **Snappier 5G & Wi-Fi:** **BBR** congestion control + **FQ** packet pacing (plus `CAKE` & native **WireGuard**) cut latency spikes and bufferbloat on mobile data and Wi-Fi.
@@ -86,8 +86,8 @@ Only M2103K19I has been tested on VoltageOS 6.4. M2103K19C was tested previously
 - **Telephony & 5G:** 5G NR SA/NSA (`mtk_5g_sa` `AT+E5GOPT=7` + `config_telephony5gStandalone=true`, verified live on Jio True5G NR SA Band 78), LTE, VoLTE (`com.mediatek.ims`, `ccmni0` `NrQos`), dual-SIM & `config_hotswapCapable=true`
 - **Connectivity:** Wi-Fi 2.4/5 GHz, Wi-Fi hotspot (single-band repeater sharing), Bluetooth + **LHDC V5**, GPS/GNSS
 - **Cameras:** Full **MIUI 14 Camera** (`MiuiCamera` from `V14.0.6.0.TKSINXM`: 48 MP main, 8 MP front, macro, portrait, 120 fps slow-motion `HSR_120`) alongside **LineageOS `Aperture`** (macro auxiliary camera unlocked via `ApertureOverlayCamellia`)
-- **Hardware & Power:** Side fingerprint sensor, auto-brightness, 90 Hz / 60 Hz display, HBM / LiveDisplay Outdoor mode, Charging Control (`charge_enabled` bypass, `0` `LineageHealth` errors) & `fast_charge` toggle, hardware sensors, IR blaster (`consumerir` HAL + prebuilt `MiRemote`). *(PD 18W wattage should be spot-checked below ~80% battery on a wall PD charger.)*
-- **Kernel & Performance (`FLUX` 6.6):** `6.6.30-Flux` (`HZ=300`, EEVDF, `BBR`/`FQ`, MGLRU `0x0001`, `lz4` + idle `zstd` multi-comp ZRAM, `sugov_ext` + `scheduler`/`powerhal_cpu_ctrl`/`mtk_ioctl_powerhal`, `AdpfMtkBridge` + `ADPF_DEFAULT`, live `/dev/cpuctl` `uclamp` boosting `40.00 ↔ 0.00`, `dvfsrc_req_ddr_opp` `0` `fd: -1` errors, `fastbootd` inside `boot.img`, `CONFIG_KALLSYMS_ALL=y`)
+- **Hardware & Power:** Side fingerprint sensor, auto-brightness (fixed `0–255` curve), 90 Hz / 60 Hz display, HBM / LiveDisplay Outdoor mode, Charging Control (`charge_enabled` bypass, `0` `LineageHealth` errors) & `fast_charge` toggle (QC 2.0 `9 V` `ac/VOLTAGE_MAX=9000000` verified live at `79%` SoC), OTG host sleep USB fix (`host-suspend-disable;`), hardware sensors, IR blaster (`consumerir` HAL + prebuilt `MiRemote`).
+- **Kernel & Performance (`FLUX 6.6 v1.1`):** `6.6.30-Flux-v1.1-gfb59084c4438` (`279` modules + `5` recovery touch firmwares, `HZ=300`, EEVDF, `schedutil` default / `cpufreq_sugov_ext.ko` optional, `BBR`/`FQ`, MGLRU `0x0001`, `lz4` + idle `zstd` multi-comp ZRAM, `scheduler`/`powerhal_cpu_ctrl`/`mtk_ioctl_powerhal`, `AdpfMtkBridge` + `ADPF_DEFAULT`, live `/dev/cpuctl` `uclamp` boosting `40.00 ↔ 0.00`, `dvfsrc_req_ddr_opp` `0` `fd: -1` errors, `fastbootd` inside `boot.img`, `CONFIG_KALLSYMS_ALL=y`)
 - **Root Options:** Ships unrooted (**`FLUX-base`**). Patch `boot.img` with **Magisk / APatch**, **or** flash **`FLUX-camellia-6.6-ksu-AnyKernel3.zip`** + official **KernelSU Manager (`me.weishu.kernelsu` v3.3.2)**. *(Do **not** patch `boot.img` using KernelSU/KSU-Next/ReSukiSU Manager apps — non-GKI `6.6.30-Flux` kernel.)*
 
 ---
@@ -167,7 +167,7 @@ fastboot reboot recovery
 ```
 
 In VoltageOS Recovery:
-1. Select **Factory Reset -> Format data / factory reset** *(for clean flash; **upgrading from `v6.4-20261222-0746` or `v6.4-20261217-0213`** can dirty flash via `adb sideload` directly — always flash the full ROM zip before using AnyKernel3 zips)*.
+1. Select **Factory Reset -> Format data / factory reset** *(only for clean flash from MIUI / another ROM; **upgrading from any earlier `v6.4` build** — `v6.4-20261223-1259`, `v6.4-20261222-0746`, or `v6.4-20261217-0213` — can dirty flash via `adb sideload` directly with no data wipe! Always flash the full ROM zip before using AnyKernel3 zips)*.
 2. Select **Apply update -> Apply from ADB** and run:
    ```bash
    adb sideload voltage-6.4-camellia-20261223-1654-UNOFFICIAL.zip
