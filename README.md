@@ -2,10 +2,12 @@
 
 Manifest repository, build guide, and device-specific change ledger for **Unofficial VoltageOS 6.4** (Android 17 / `cp2a`) on MediaTek MT6833 (`camellia` / `camellian` / `camelliap` / `camellianp`), built on top of [cristidclxvi](https://github.com/cristidclxvi)'s LineageOS 24.0 trees and [VoltageOS](https://github.com/VoltageOS).
 
-**Release:** [v6.4-20261225-0416](https://github.com/sksalapur/voltage_camellia/releases/tag/v6.4-20261225-0416) · **Kernel Release:** [flux-6.6-v1.2](https://github.com/sksalapur/kernel_xiaomi_mt6833/releases/tag/flux-6.6-v1.2)  
+**Release:** [v6.4-20261225-0416](https://github.com/sksalapur/voltage_camellia/releases/tag/v6.4-20261225-0416) · **Kernel Release:** [flux-6.6-v1.2](https://github.com/sksalapur/kernel_xiaomi_mt6833/releases/tag/flux-6.6-v1.2) · **Support:** [Telegram (`@camellia_builds_by_sks`)](https://t.me/camellia_builds_by_sks)  
 **Build:** `voltage-6.4-camellia-20261225-0416-UNOFFICIAL`  
 **Build date:** 25 December 2026 · **Security patch:** 1 December 2026  
 **Kernel:** **`FLUX v1.2` `6.6.30-Flux-v1.2-g0dabf60efb58`** *(optional root zip: `6.6.30-Flux-KSU-v1.2-g0dabf60efb58-dirty`)*
+
+[![Telegram Support](https://img.shields.io/badge/Telegram_Support-Camellia_Lab-26A5E4?style=for-the-badge&logo=telegram&logoColor=white)](https://t.me/camellia_builds_by_sks)
 
 > [!NOTE]
 > **New in `v6.4-20261225-0416` (`FLUX v1.2`):** Upgraded to **`FLUX 6.6 v1.2`** fixing **SD card initialization** (`cd-gpios = GPIO_ACTIVE_HIGH`, `sdcard-hlact = <0>`) plus `/devices/platform/11240000.mmc*` in `fstab.mt6833`, **excluded fingerprint navigation keys** (`uinput-fpc`/`uinput-goodix` — Power + Vol Down screenshots fix), **Bluetooth A2DP AAC VBR support**, **5 GHz DFS channel 100 refresh patch**, and **dead WAP APN proxy removal** (`10.1.89.130:8000`). Users on `v6.4-20261223-1654` receive this build via **Settings → System → System updates**.
