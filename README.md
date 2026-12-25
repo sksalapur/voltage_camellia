@@ -2,13 +2,13 @@
 
 Manifest repository, build guide, and device-specific change ledger for **Unofficial VoltageOS 6.4** (Android 17 / `cp2a`) on MediaTek MT6833 (`camellia` / `camellian` / `camelliap` / `camellianp`), built on top of [cristidclxvi](https://github.com/cristidclxvi)'s LineageOS 24.0 trees and [VoltageOS](https://github.com/VoltageOS).
 
-**Release:** [v6.4-20261223-1654](https://github.com/sksalapur/voltage_camellia/releases/tag/v6.4-20261223-1654) · **Kernel Release:** [flux-6.6-v1.1](https://github.com/sksalapur/kernel_xiaomi_mt6833/releases/tag/flux-6.6-v1.1)  
-**Build:** `voltage-6.4-camellia-20261223-1654-UNOFFICIAL`  
-**Build date:** 23 December 2026 · **Security patch:** 1 December 2026  
-**Kernel:** **`FLUX v1.1` `6.6.30-Flux-v1.1-gfb59084c4438`** *(optional root zip: `6.6.30-Flux-KSU-v1.1-gfb59084c4438-dirty`)*
+**Release:** [v6.4-20261225-0416](https://github.com/sksalapur/voltage_camellia/releases/tag/v6.4-20261225-0416) · **Kernel Release:** [flux-6.6-v1.2](https://github.com/sksalapur/kernel_xiaomi_mt6833/releases/tag/flux-6.6-v1.2)  
+**Build:** `voltage-6.4-camellia-20261225-0416-UNOFFICIAL`  
+**Build date:** 25 December 2026 · **Security patch:** 1 December 2026  
+**Kernel:** **`FLUX v1.2` `6.6.30-Flux-v1.2-g0dabf60efb58`** *(optional root zip: `6.6.30-Flux-KSU-v1.2-g0dabf60efb58-dirty`)*
 
 > [!NOTE]
-> **New in `v6.4-20261223-1654`:** Built-in **OTA updates** (**Settings → System → System updates**, hosted on GitHub), smoother **`0.6x` animations** by default, **`GrapheneOS Apple proxy` (`network_location=2`) enabled by default** on first boot (for fast indoor location — turn it off anytime under *Settings → Location → Location services → Network location* if you prefer strict offline privacy), **fixed `0–255` auto-brightness curve** (no longer pinned to `100%` above `8 lux`), plus dead `init` and fingerprint `dontaudit` cleanups. All device-tree only — zero changes to upstream VoltageOS or `FLUX 6.6 v1.1`.
+> **New in `v6.4-20261225-0416` (`FLUX v1.2`):** Upgraded to **`FLUX 6.6 v1.2`** fixing **SD card initialization** (`cd-gpios = GPIO_ACTIVE_HIGH`, `sdcard-hlact = <0>`) plus `/devices/platform/11240000.mmc*` in `fstab.mt6833`, **excluded fingerprint navigation keys** (`uinput-fpc`/`uinput-goodix` — Power + Vol Down screenshots fix), **Bluetooth A2DP AAC VBR support**, **5 GHz DFS channel 100 refresh patch**, and **dead WAP APN proxy removal** (`10.1.89.130:8000`). Users on `v6.4-20261223-1654` receive this build via **Settings → System → System updates**.
 
 ---
 
@@ -84,11 +84,12 @@ Only M2103K19I has been tested on VoltageOS 6.4. M2103K19C was tested previously
 
 - **Boot & Security:** Enforcing SELinux, VoltageOS recovery with MT6833 DRM guard & Novatek/FocalTech recovery touchscreen support
 - **Telephony & 5G:** 5G NR SA/NSA (`mtk_5g_sa` `AT+E5GOPT=7` + `config_telephony5gStandalone=true`, verified live on Jio True5G NR SA Band 78), LTE, VoLTE (`com.mediatek.ims`, `ccmni0` `NrQos`), dual-SIM & `config_hotswapCapable=true`
-- **Connectivity:** Wi-Fi 2.4/5 GHz, Wi-Fi hotspot (single-band repeater sharing), Bluetooth + **LHDC V5**, GPS/GNSS
+- **Connectivity:** Wi-Fi 2.4/5 GHz (stale DFS ch100 refresh patch), Wi-Fi hotspot (single-band repeater sharing), Bluetooth + **LHDC V5** (`persist.bluetooth.a2dp_aac.vbr_supported=true`), dead WAP APN proxy (`10.1.89.130:8000`) excluded, GPS/GNSS
+- **Storage & Input (`FLUX v1.2`):** SD card initialization & `vold` mounting fixed (`cd-gpios = GPIO_ACTIVE_HIGH`, `sdcard-hlact = <0>`, `/devices/platform/11240000.mmc*`), fingerprint navigation keys excluded (`uinput-fpc`, `uinput-goodix` — Power + Vol Down screenshots fixed)
 - **Cameras:** Full **MIUI 14 Camera** (`MiuiCamera` from `V14.0.6.0.TKSINXM`: 48 MP main, 8 MP front, macro, portrait, 120 fps slow-motion `HSR_120`) alongside **LineageOS `Aperture`** (macro auxiliary camera unlocked via `ApertureOverlayCamellia`)
 - **Hardware & Power:** Side fingerprint sensor, auto-brightness (fixed `0–255` curve), 90 Hz / 60 Hz display, HBM / LiveDisplay Outdoor mode, Charging Control (`charge_enabled` bypass, `0` `LineageHealth` errors) & `fast_charge` toggle (QC 2.0 `9 V` `ac/VOLTAGE_MAX=9000000` verified live at `79%` SoC), OTG host sleep USB fix (`host-suspend-disable;`), hardware sensors, IR blaster (`consumerir` HAL + prebuilt `MiRemote`).
-- **Kernel & Performance (`FLUX 6.6 v1.1`):** `6.6.30-Flux-v1.1-gfb59084c4438` (`279` modules + `5` recovery touch firmwares, `HZ=300`, EEVDF, `schedutil` default / `cpufreq_sugov_ext.ko` optional, `BBR`/`FQ`, MGLRU `0x0001`, `lz4` + idle `zstd` multi-comp ZRAM, `scheduler`/`powerhal_cpu_ctrl`/`mtk_ioctl_powerhal`, `AdpfMtkBridge` + `ADPF_DEFAULT`, live `/dev/cpuctl` `uclamp` boosting `40.00 ↔ 0.00`, `dvfsrc_req_ddr_opp` `0` `fd: -1` errors, `fastbootd` inside `boot.img`, `CONFIG_KALLSYMS_ALL=y`)
-- **Root Options:** Ships unrooted (**`FLUX-base`**). Patch `boot.img` with **Magisk / APatch**, **or** flash **`FLUX-camellia-6.6-ksu-AnyKernel3.zip`** + official **KernelSU Manager (`me.weishu.kernelsu` v3.3.2)**. *(Do **not** patch `boot.img` using KernelSU/KSU-Next/ReSukiSU Manager apps — non-GKI `6.6.30-Flux` kernel.)*
+- **Kernel & Performance (`FLUX 6.6 v1.2`):** `6.6.30-Flux-v1.2-g0dabf60efb58` (`279` modules + `5` recovery touch firmwares, `HZ=300`, EEVDF, `schedutil` default / `cpufreq_sugov_ext.ko` optional, `BBR`/`FQ`, MGLRU `0x0001`, `lz4` + idle `zstd` multi-comp ZRAM, `scheduler`/`powerhal_cpu_ctrl`/`mtk_ioctl_powerhal`, `AdpfMtkBridge` + `ADPF_DEFAULT`, live `/dev/cpuctl` `uclamp` boosting `40.00 ↔ 0.00`, `dvfsrc_req_ddr_opp` `0` `fd: -1` errors, `fastbootd` inside `boot.img`, `CONFIG_KALLSYMS_ALL=y`)
+- **Root Options:** Ships unrooted (**`FLUX-base`**). Patch `boot.img` with **Magisk / APatch**, **or** flash **`FLUX-camellia-6.6-ksu-v1.2-AnyKernel3.zip`** + official **KernelSU Manager (`me.weishu.kernelsu` v3.3.2)**. *(Do **not** patch `boot.img` using KernelSU/KSU-Next/ReSukiSU Manager apps — non-GKI `6.6.30-Flux` kernel.)*
 
 ---
 
@@ -98,9 +99,9 @@ All forked platform, device, kernel, and camera trees live on branch **`voltage-
 
 | Tree Path | Repository | Summary of Changes |
 |---|---|---|
-| `device/xiaomi/camellia` | [android_device_xiaomi_camellia](https://github.com/sksalapur/android_device_xiaomi_camellia) | VoltageOS 17 (`cp2a`) bring-up, `FLUX` 6.6 integration, `fastbootd`, `AdpfConfig` (`powerhint.json`), `/dev/cpuctl` `task_profiles.json` override, `mlstrustedsubject`/`setsched`/`sys_nice` & `primary_chg` sepolicy, `ueventd` `battery-manager` charging control, `mtk_5g_sa` NR SA helper, `config_hotswapCapable`, QS blur/SF tuning, `MiRemote`, `MiuiCamera` hooks |
+| `device/xiaomi/camellia` | [android_device_xiaomi_camellia](https://github.com/sksalapur/android_device_xiaomi_camellia) | VoltageOS 17 (`cp2a`) bring-up (`d036f10`), `FLUX` 6.6 integration, `fastbootd`, `AdpfConfig` (`powerhint.json`), `/dev/cpuctl` `task_profiles.json` override, `mlstrustedsubject`/`setsched`/`sys_nice` & `primary_chg` sepolicy, `ueventd` `battery-manager` charging control, `mtk_5g_sa` NR SA helper, `config_hotswapCapable`, QS blur/SF tuning, `MiRemote`, `MiuiCamera` hooks, `11240000.mmc*` fstab entry, `excluded-input-devices.xml`, `a2dp_aac.vbr_supported=true` |
 | `device/xiaomi/miuicamera-camellia` | [android_device_xiaomi_miuicamera-camellia](https://github.com/sksalapur/android_device_xiaomi_miuicamera-camellia) | MIUI 14 Camera Android 17 integration, `Surface::connect` vtable analysis, `classes4.dex` stubs, SELinux `platform_app` policy, `ApertureOverlayCamellia` |
-| `kernel_camellia_6.6` *(prebuilt for `FLUX`)* | [kernel_xiaomi_mt6833](https://github.com/sksalapur/kernel_xiaomi_mt6833) (`camellia-6.6`) | **`FLUX` `6.6.30` (`android15-6.6`)** — `flux.config`, `HZ=300`, `BBR`/`FQ`/`CAKE`, MGLRU, `zstd` multi-comp ZRAM, `sugov_ext`/EAS/ADPF fixes, charging control, MT6833 legacy-ATF `dvfsrc-helper` fix, recovery touch, optional `FLUX-KSU` (`tiann/KernelSU v3.3.2`) |
+| `kernel_camellia_6.6` *(prebuilt for `FLUX`)* | [kernel_xiaomi_mt6833](https://github.com/sksalapur/kernel_xiaomi_mt6833) (`camellia-6.6`) | **`FLUX` `6.6.30` (`flux-6.6-v1.2` @ `0dabf60ef`)** — `flux.config`, `HZ=300`, `BBR`/`FQ`/`CAKE`, MGLRU, `zstd` multi-comp ZRAM, `sugov_ext`/EAS/ADPF fixes, charging control, MT6833 legacy-ATF `dvfsrc-helper` fix, recovery touch, SD card CD polarity fix, optional `FLUX-KSU` (`tiann/KernelSU v3.3.2`) |
 | `kernel/xiaomi/camellia` *(legacy 4.14 fallback)* | [android_kernel_xiaomi_camellia](https://github.com/sksalapur/android_kernel_xiaomi_camellia) | `4.14.357-openela` + Linux 5.10 BPF + `CONFIG_KALLSYMS_ALL=y`, APatch compat, LLVM incremental fix, NT36672C/FT8722 recovery touch |
 | `kernel/xiaomi/vendor` | [android_kernel_modules_xiaomi_camellia](https://github.com/sksalapur/android_kernel_modules_xiaomi_camellia) | Out-of-tree MT6833 Wi-Fi/BT/GPS/FM/WMT/FEM connectivity kernel modules |
 | `vendor/mediatek/ims` | [android_vendor_mediatek_ims](https://github.com/sksalapur/android_vendor_mediatek_ims) | Unified prebuilt MediaTek IMS (`com.mediatek.ims`) for VoLTE |
@@ -113,6 +114,8 @@ All forked platform, device, kernel, and camera trees live on branch **`voltage-
 | `packages/apps/FMRadio` | [packages_apps_FMRadio](https://github.com/sksalapur/packages_apps_FMRadio) | Fix LP64 `RDSData_Struct` size mismatch for FM RDS |
 | `packages/modules/Bluetooth` | [packages_modules_Bluetooth](https://github.com/sksalapur/packages_modules_Bluetooth) | MTK sniff-subrating guard, stray HCI event filter, multipoint A2DP reconnect |
 | `packages/modules/Wifi` | [packages_modules_Wifi](https://github.com/sksalapur/packages_modules_Wifi) | MTK `configureChip` quirk, country-code HAL fallback, SoftAP/STA channel sharing |
+| `external/wpa_supplicant_8` | [`patches/external_wpa_supplicant_8/`](patches/external_wpa_supplicant_8/) | Refresh stale cached channel list after vendor country-code update (5 GHz DFS ch100 fix) |
+| `vendor/apn` | [`patches/vendor_apn/`](patches/vendor_apn/) | Drop dead WAP proxy `10.1.89.130:8000` (`default,supl`) |
 | `hardware/mediatek` | [LineageOS/android_hardware_mediatek](https://github.com/LineageOS/android_hardware_mediatek) | Unmodified `lineage-24.0` upstream MediaTek HAL interfaces |
 
 > **Private proprietary repositories:** `vendor/xiaomi/camellia` ([proprietary_vendor_xiaomi_camellia](https://github.com/sksalapur/proprietary_vendor_xiaomi_camellia)) and `vendor/xiaomi/miuicamera-camellia` ([proprietary_vendor_xiaomi_miuicamera-camellia](https://github.com/sksalapur/proprietary_vendor_xiaomi_miuicamera-camellia)) remain private. Their two entries are commented out in the public `camellia.xml`. Builders with authorized access may uncomment them. Public builders must leave them commented and prepare/extract the required blobs from stock MIUI 14 Android 13 (`V14.0.x` / `V14.0.6.0`) firmware for the target SKU instead.
@@ -136,6 +139,12 @@ All forked platform, device, kernel, and camera trees live on branch **`voltage-
    ```bash
    repo sync -c --no-clone-bundle --no-tags -j$(nproc)
    ```
+   Then apply the 2 platform patches from `voltage_camellia/patches/`:
+   ```bash
+   git clone --depth=1 -b voltage-17 https://github.com/sksalapur/voltage_camellia.git /tmp/voltage_camellia
+   git -C external/wpa_supplicant_8 apply /tmp/voltage_camellia/patches/external_wpa_supplicant_8/*.patch
+   git -C vendor/apn am /tmp/voltage_camellia/patches/vendor_apn/*.patch
+   ```
 5. **Extract blobs (public builders).** After sync, use the device tree's `extract-files.py` workflow with the prepared stock MIUI 14 firmware/device source to populate `vendor/xiaomi/camellia` and `vendor/xiaomi/miuicamera-camellia`. Do not redistribute proprietary blobs unless authorized.
 6. **Clone Clang `r383902` (required for the 4.14 kernel):**
    ```bash
@@ -155,7 +164,7 @@ All forked platform, device, kernel, and camera trees live on branch **`voltage-
 
 Required firmware: stock MIUI 14 Android 13 (`V14.0.x` / `V14.0.6.0`). This device uses recovery-as-boot: recovery is included in `boot.img`; there is no separate `recovery.img` or `vendor_boot.img`.
 
-Use the matching images from the [VoltageOS 6.4 release (`v6.4-20261223-1654`)](https://github.com/sksalapur/voltage_camellia/releases/tag/v6.4-20261223-1654):
+Use the matching images from the [VoltageOS 6.4 release (`v6.4-20261225-0416`)](https://github.com/sksalapur/voltage_camellia/releases/tag/v6.4-20261225-0416):
 
 ```bash
 fastboot flash dtbo dtbo.img
@@ -167,17 +176,17 @@ fastboot reboot recovery
 ```
 
 In VoltageOS Recovery:
-1. Select **Factory Reset -> Format data / factory reset** *(only for clean flash from MIUI / another ROM; **upgrading from any earlier `v6.4` build** — `v6.4-20261223-1259`, `v6.4-20261222-0746`, or `v6.4-20261217-0213` — can dirty flash via `adb sideload` directly with no data wipe! Always flash the full ROM zip before using AnyKernel3 zips)*.
+1. Select **Factory Reset -> Format data / factory reset** *(only for clean flash from MIUI / another ROM; **upgrading from any earlier `v6.4` build** — `v6.4-20261223-1654`, `v6.4-20261223-1259`, `v6.4-20261222-0746`, or `v6.4-20261217-0213` — can dirty flash via `adb sideload` directly with no data wipe! Always flash the full ROM zip before using AnyKernel3 zips)*.
 2. Select **Apply update -> Apply from ADB** and run:
    ```bash
-   adb sideload voltage-6.4-camellia-20261223-1654-UNOFFICIAL.zip
+   adb sideload voltage-6.4-camellia-20261225-0416-UNOFFICIAL.zip
    ```
 3. At the post-sideload A/B prompt, select **No** for Vanilla without GApps or the preferred **Sandboxed Google Play** route. Boot Android and install the GrapheneOS App Store; use its Setup Wizard offer to install Sandboxed Google Play.
 4. Select **Yes** only if immediately sideloading **MindTheGapps (Android 17, ARM64)** after recovery reboots. Then select Apply update -> Apply from ADB, sideload MindTheGapps, and reboot system.
 
 ### Rooting (`FLUX-base` vs. `FLUX-KSU`)
 - **Magisk / APatch:** Patch `boot.img` from this exact release (`CONFIG_KALLSYMS_ALL=y` is enabled) and flash it via `fastboot flash boot <patched.img>`.
-- **KernelSU (`FLUX-KSU`):** First boot into VoltageOS 6.4 (`FLUX-base`), then reboot to recovery and sideload **`FLUX-camellia-6.6-ksu-AnyKernel3.zip`**. Install **official KernelSU Manager (`me.weishu.kernelsu` v3.3.2)**. *(Ignore the harmless v3.0+ GKI notice inside the app — `FLUX-KSU` is compiled from source for `camellia`.)*
+- **KernelSU (`FLUX-KSU`):** First boot into VoltageOS 6.4 (`FLUX-base`), then reboot to recovery and sideload **`FLUX-camellia-6.6-ksu-v1.2-AnyKernel3.zip`**. Install **official KernelSU Manager (`me.weishu.kernelsu` v3.3.2)**. *(Ignore the harmless v3.0+ GKI notice inside the app — `FLUX-KSU` is compiled from source for `camellia`.)*
 - **Do NOT patch `boot.img` using KernelSU / KernelSU-Next / ReSukiSU Manager apps** — `6.6.30-Flux` is a custom non-GKI kernel (`CONFIG_MODVERSIONS=y`).
 
 **Never combine Sandboxed Google Play with MindTheGapps. Choose one method only.** MindTheGapps must be installed before the first Android boot. The ROM is testkey-signed: keep the bootloader unlocked and never relock it. Verify downloaded files using the release SHA-256 checksums.
@@ -191,7 +200,7 @@ Starting with **`v6.4-20261223-1654`**, **OTA updates are supported** via **Sett
 ## GPLv2 Kernel Sources
 
 - **`FLUX` 6.6 kernel source, branch `camellia-6.6`:** https://github.com/sksalapur/kernel_xiaomi_mt6833/tree/camellia-6.6
-- **Exact `FLUX` 6.6 commit used for this release:** https://github.com/sksalapur/kernel_xiaomi_mt6833/commit/fb59084c4
+- **Exact `FLUX` 6.6 commit used for this release:** https://github.com/sksalapur/kernel_xiaomi_mt6833/commit/0dabf60efb58e2190214c414d8105d1800d70541
 - **`FLUX` 6.6 GPL-2.0 license:** https://github.com/sksalapur/kernel_xiaomi_mt6833/blob/camellia-6.6/COPYING
 - **Legacy 4.14 kernel source, branch `voltage-17`:** https://github.com/sksalapur/android_kernel_xiaomi_camellia/tree/voltage-17
 - **Connectivity kernel modules (4.14):** https://github.com/sksalapur/android_kernel_modules_xiaomi_camellia/tree/voltage-17
@@ -202,7 +211,9 @@ Starting with **`v6.4-20261223-1654`**, **OTA updates are supported** via **Sett
 - **[_aLpHa](https://github.com/aLpHa-Git-69/kernel_xiaomi_mt6833_66)** — USB OTG deferral, `mt6360_pmu_chg` OTG boost, `AW87559` preset loader, and BPF fixes in `r2.0`.
 - **[tiann & KernelSU contributors](https://github.com/tiann/KernelSU)** — Official upstream KernelSU (`v3.3.2`) powering the optional `FLUX-KSU` zip.
 - **[osm0sis](https://github.com/osm0sis)** — [AnyKernel3](https://github.com/osm0sis/AnyKernel3) installer framework.
-- **[cristidclxvi](https://github.com/cristidclxvi)** — LineageOS 23.2 & 24.0 base device tree, 4.14.357-openela kernel + Linux 5.10 BPF backport, MT6833 connectivity kernel modules, MediaTek IMS fork, platform patches, and hardware notes.
+- **[cristidclxvi](https://github.com/cristidclxvi)** — LineageOS 23.2 & 24.0 base device tree, 4.14.357-openela kernel + Linux 5.10 BPF backport, MT6833 connectivity kernel modules, MediaTek IMS fork, platform patches, hardware notes, and upstream fixes ported here (`excluded-input-devices.xml` for Power + Vol Down screenshots, Bluetooth A2DP AAC VBR support, and dead WAP APN proxy removal).
+- **[Wmakes](https://github.com/Wmakes)** — `external/wpa_supplicant_8` stale channel-list refresh patch (5 GHz DFS channel 100 fix) and Linux 6.6 SD card compatibility report ([`SantiPT007/kernel_xiaomi_mt6833#1`](https://github.com/SantiPT007/kernel_xiaomi_mt6833/issues/1)).
+- **[PawelKowalsky](https://github.com/PawelKowalsky)** — Bug report leading to the Bluetooth A2DP AAC VBR fix.
 - **[dm700-devs](https://github.com/dm700-devs/device_xiaomi_camellia)** — `rio004`, `bengris32`, `Zinadin Zidan`, `SahilSonar`, `Matsvei Niaverau`, `Jerry Zhang`, `Arne Coucheron`, and `Arian`.
 - **[fieldmar](https://github.com/fieldmar)** — VoLTE IMS fix, `gold` Wi-Fi/BT firmware, Codec2 fence-leak patch, and Wi-Fi repeater hotspot.
 - **[Clément Songis](https://github.com/clement-songis)** — Charging control, fast charge, zram writeback/lmkd tuning, A2DP reconnect fix, and `camellian` NFC testing.

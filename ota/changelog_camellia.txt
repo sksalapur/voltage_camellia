@@ -1,15 +1,13 @@
-VoltageOS 6.4 (20261223-1654) — camellia (FLUX 6.6 v1.1)
-========================================================
-- Added built-in OTA update support (Settings -> System -> System updates) via GitHub Releases
-- Defaulted all three animation scales (window, transition, animator) to 0.6x once on first boot
-- Defaulted Network location to GrapheneOS Apple proxy (2) once on first boot for indoor fixes
-  (still user-toggleable under Settings -> Location -> Location services -> Network location)
-- Fixed auto-brightness curve scale (0-4095 -> 0-255 in FrameworksResOverlayCamellia; no longer
-  clamped to 100% above 8 lux)
-- Removed dead mmcblk0 and unused lcd-backlight trigger writes from init.mt6833*.rc
-- Silenced harmless hal_fingerprint_default SELinux probe denials (dontaudit only)
-- Ships frozen FLUX 6.6 v1.1 kernel (6.6.30-Flux-v1.1-gfb59084c4438, unchanged)
-Core features carried forward since initial release:
-- MIUI 14 Camera + Aperture, prebuilt MiRemote, 5G NR SA support
-  (mtk_5g_sa AT+E5GOPT=7) + SIM hot-swap, and touchscreen support in AOSP/VoltageOS
-  recovery (NT36672C/D & FT8722 + minui DRM null-guard fix)
+VoltageOS 6.4 (2026-12-25) — camellia (FLUX 6.6 v1.2)
+=======================================================
+- Upgraded to FLUX 6.6 v1.2 (6.6.30-Flux-v1.2-g0dabf60efb58, optional AnyKernel3 KSU v1.2 zip)
+- Fixed SD card initialization (active-high cd-gpios + sdcard-hlact=0) and Android vold fstab (11240000.mmc*)
+- Excluded fingerprint navigation keys (uinput-fpc, uinput-goodix) fixing Power + Vol Down screenshots (cristidclxvi)
+- Enabled Bluetooth A2DP AAC VBR support (persist.bluetooth.a2dp_aac.vbr_supported=true, cristidclxvi / PawelKowalsky)
+- Applied wpa_supplicant stale channel-list refresh patch for 5 GHz DFS channel 100 (Wmakes)
+- Dropped dead WAP APN proxy 10.1.89.130:8000 (default,supl, cristidclxvi)
+- Carries forward OTA Updater, 0.6x default animations, GrapheneOS Apple proxy network location,
+  fixed 0-255 auto-brightness curve, Charging Control bypass, and all FLUX v1.1 fixes
+Core features included since initial release:
+- MIUI 14 Camera + Aperture, prebuilt MiRemote, 5G NR SA support (mtk_5g_sa AT+E5GOPT=7) + SIM hot-swap,
+  and touchscreen support in AOSP / VoltageOS recovery (NT36672C/D & FT8722 + minui DRM null-guard fix)
