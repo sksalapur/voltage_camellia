@@ -10,7 +10,10 @@ Manifest repository, build guide, and device-specific change ledger for **Unoffi
 [![Telegram Support](https://img.shields.io/badge/Telegram_Support-Camellia_Lab-26A5E4?style=for-the-badge&logo=telegram&logoColor=white)](https://t.me/camellia_builds_by_sks)
 
 > [!NOTE]
-> **New in `v6.4-20261225-0416` (`FLUX v1.2`):** Upgraded to **`FLUX 6.6 v1.2`** fixing **SD card initialization** (`cd-gpios = GPIO_ACTIVE_HIGH`, `sdcard-hlact = <0>`) plus `/devices/platform/11240000.mmc*` in `fstab.mt6833`, **excluded fingerprint navigation keys** (`uinput-fpc`/`uinput-goodix` — Power + Vol Down screenshots fix), **Bluetooth A2DP AAC VBR support**, **5 GHz DFS channel 100 refresh patch**, and **dead WAP APN proxy removal** (`10.1.89.130:8000`). Users on `v6.4-20261223-1654` receive this build via **Settings → System → System updates**.
+> **New in `v6.4-20261226-2224` (`FLUX v1.3`, non-OTA release pending full flash check):** Upgraded to **`FLUX 6.6 v1.3`** (`6.6.30-Flux-v1.3-gcd075ae74b41`) with **Widevine L1 (`SVP_ON_MTEE`) hardware playback** (single atomic kernel commit `a1833b3ba`), `ro.surface_flinger.protected_contents=false` (keeps blur outside DRM video while skipping blur force-client composition and PiP rounded corners on protected layers — pending flash verification for volume/PiP flashes), **MP3 decoder crash fix** (`c2.mtk.mp3.decoder` dropped in favor of AOSP's decoder), and **`0.5x` animation scale defaults**. *(Live OTA feed stays on `v6.4-20261225-0416` until flash-verified on device.)*
+
+> [!NOTE]
+> **Previous OTA release `v6.4-20261225-0416` (`FLUX v1.2`):** Upgraded to **`FLUX 6.6 v1.2`** fixing **SD card initialization** (`cd-gpios = GPIO_ACTIVE_HIGH`, `sdcard-hlact = <0>`) plus `/devices/platform/11240000.mmc*` in `fstab.mt6833`, **excluded fingerprint navigation keys** (`uinput-fpc`/`uinput-goodix` — Power + Vol Down screenshots fix), **Bluetooth A2DP AAC VBR support**, **5 GHz DFS channel 100 refresh patch**, and **dead WAP APN proxy removal** (`10.1.89.130:8000`).
 
 ---
 
@@ -22,6 +25,7 @@ Core device features built into every release of this ROM:
 - **Prebuilt IR Blaster App (`MiRemote`):** Ships Xiaomi's `MiRemote` app out of the box (since Play Store marks older MIUI IR apps incompatible on Android 17).
 - **5G NR Standalone (SA) Support & SIM Hot-Swap:** Enables `config_telephony5gStandalone=true` plus the `mtk_5g_sa` boot helper (`AT+E5GOPT=7`) so 5G NR SA attaches reliably at boot without manual `*#*#4636#*#*` toggles (verified live on Jio True5G NR SA Band 78), alongside `config_hotswapCapable=true`.
 - **Touchscreen Support in AOSP / VoltageOS Recovery:** Enables touchscreen input inside recovery-as-boot across **`NT36672C`**, **`NT36672D`**, and **`FT8722`** panels (`c4f935356` on `FLUX` 6.6 with 5 bundled recovery touch firmwares; `c88153013f53` on legacy 4.14), paired with the `minui` DRM connector/CRTC null-guard fix (`85bcd136` in `bootable/recovery`).
+- **Widevine L1 (`SVP_ON_MTEE`) Hardware Playback (`FLUX 6.6 v1.3`):** End-to-end hardware secure decode (`c2.mtk.avc.decoder.secure`, `c2.mtk.vp9.decoder.secure`) and protected overlay display on MIUI 14 firmware (`V14.0.6.0.TKSMIXM`). Verified live on `M2103K19I` across JioHotstar (`1280x720`, `crypto=1`), Chrome (`HW_SECURE_ALL` AVC & VP9), and standalone `SurfaceView`, with MIUI 14 Camera unaffected.
 
 ---
 
@@ -217,9 +221,10 @@ Starting with **`v6.4-20261223-1654`**, **OTA updates are supported** via **Sett
 - **[Wmakes](https://github.com/Wmakes)** — `external/wpa_supplicant_8` stale channel-list refresh patch (5 GHz DFS channel 100 fix) and Linux 6.6 SD card compatibility report ([`SantiPT007/kernel_xiaomi_mt6833#1`](https://github.com/SantiPT007/kernel_xiaomi_mt6833/issues/1)).
 - **[PawelKowalsky](https://github.com/PawelKowalsky)** — Bug report leading to the Bluetooth A2DP AAC VBR fix.
 - **[dm700-devs](https://github.com/dm700-devs/device_xiaomi_camellia)** — `rio004`, `bengris32`, `Zinadin Zidan`, `SahilSonar`, `Matsvei Niaverau`, `Jerry Zhang`, `Arne Coucheron`, and `Arian`.
-- **[fieldmar](https://github.com/fieldmar)** — VoLTE IMS fix, `gold` Wi-Fi/BT firmware, Codec2 fence-leak patch, and Wi-Fi repeater hotspot.
+- **[fieldmar](https://github.com/fieldmar)** — VoLTE IMS fix, `gold` Wi-Fi/BT firmware, Codec2 fence-leak patch, MP3 decoder crash fix (`c2.mtk.mp3.decoder` removal), and Wi-Fi repeater hotspot.
 - **[Clément Songis](https://github.com/clement-songis)** — Charging control, fast charge, zram writeback/lmkd tuning, A2DP reconnect fix, and `camellian` NFC testing.
-- **[Sushrut1101](https://github.com/Sushrut1101)** & **[kasowskipawel-hub](https://github.com/kasowskipawel-hub)** — Firmware selection & testing on POCO M3 Pro 5G.
+- **[Sushrut1101](https://github.com/Sushrut1101)** & **[PawelKowalsky](https://github.com/PawelKowalsky)** — Firmware selection & testing on POCO M3 Pro 5G (formerly `kasowskipawel-hub`, also verified `fieldmar`'s MP3 decoder fix).
 - **[Aryan Sinha (techyminati)](https://github.com/techyminati)** — `android_vendor_mediatek_ims` unified MTK IMS package.
 - **[VoltageOS](https://github.com/VoltageOS)** & **[LineageOS](https://github.com/LineageOS)** — ROM sources, recovery, and MediaTek common HALs.
 - **Xiaomi / MiCode (`camellian-t-oss`)** — Stock kernel sources, MIUI 14 `V14.0.6.0` blobs, `MiRemote`, and `MiuiCamera`.
+- **Google Antigravity** — Development assistance with debugging, scripting, and documentation.
