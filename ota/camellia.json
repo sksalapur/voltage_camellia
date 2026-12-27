@@ -4,11 +4,11 @@
       "maintainer": "sksalapur",
       "oem": "Xiaomi",
       "device": "camellia",
-      "filename": "voltage-6.4-camellia-20261225-0416-UNOFFICIAL.zip",
-      "download": "https://github.com/sksalapur/voltage_camellia/releases/download/v6.4-20261225-0416/voltage-6.4-camellia-20261225-0416-UNOFFICIAL.zip",
-      "timestamp": 1798149748,
-      "md5": "3dc3b7a7c1ea04eaccd99b11b4edd16f",
-      "size": 1308281436,
+      "filename": "voltage-6.4-camellia-20261227-0424-UNOFFICIAL.zip",
+      "download": "https://github.com/sksalapur/voltage_camellia/releases/download/v6.4-20261227-0424/voltage-6.4-camellia-20261227-0424-UNOFFICIAL.zip",
+      "timestamp": 1798345492,
+      "md5": "ec61438696e713c649eaa650a2c6ce22",
+      "size": 1308246683,
       "version": "6.4"
     }
   ]

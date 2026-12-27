@@ -1,13 +1,11 @@
-VoltageOS 6.4 (2026-12-25) — camellia (FLUX 6.6 v1.2)
+VoltageOS 6.4 (2026-12-27) — camellia (FLUX 6.6 v1.3)
 =======================================================
-- Upgraded to FLUX 6.6 v1.2 (6.6.30-Flux-v1.2-g0dabf60efb58, optional AnyKernel3 KSU v1.2 zip)
-- Fixed SD card initialization (active-high cd-gpios + sdcard-hlact=0) and Android vold fstab (11240000.mmc*)
-- Excluded fingerprint navigation keys (uinput-fpc, uinput-goodix) fixing Power + Vol Down screenshots (cristidclxvi)
-- Enabled Bluetooth A2DP AAC VBR support (persist.bluetooth.a2dp_aac.vbr_supported=true, cristidclxvi / PawelKowalsky)
-- Applied wpa_supplicant stale channel-list refresh patch for 5 GHz DFS channel 100 (Wmakes)
-- Dropped dead WAP APN proxy 10.1.89.130:8000 (default,supl, cristidclxvi)
-- Carries forward OTA Updater, 0.6x default animations, GrapheneOS Apple proxy network location,
-  fixed 0-255 auto-brightness curve, Charging Control bypass, and all FLUX v1.1 fixes
-Core features included since initial release:
-- MIUI 14 Camera + Aperture, prebuilt MiRemote, 5G NR SA support (mtk_5g_sa AT+E5GOPT=7) + SIM hot-swap,
-  and touchscreen support in AOSP / VoltageOS recovery (NT36672C/D & FT8722 + minui DRM null-guard fix)
+- Upgraded to FLUX 6.6 v1.3 (6.6.30-Flux-v1.3-gd936539dd07c, optional AnyKernel3 KSU v1.3 zip)
+- Fixed Widevine L1 (SVP_ON_MTEE) hardware playback & lock/unlock resume (atomic commit e7a5ce910)
+- Enabled flash-free live KawaseDualFilterV2 blur over L1 DRM video (ueventd 0660 + mProtectedTextureCache)
+- Note: QS drag blur drops to ~45 fps only while a DRM video is actively playing (normal QS stays 90 fps)
+- Fixed MP3 pause/resume crashes by dropping c2.mtk.mp3.decoder (fieldmar / PawelKowalsky / cristidclxvi)
+- Defaulted all three animation scales to 0.5x (applied_v2 migration for 1.0x/0.6x installs)
+- Testing note: verified only on M2103K19I; not final — testers welcome to report any DRM issues
+- Carries forward SD card fix (11240000.mmc*), excluded FP nav keys, BT AAC VBR, DFS ch100, dead APN removal
+- Core features: MIUI 14 Camera + Aperture, MiRemote, 5G NR SA (mtk_5g_sa) + hot-swap, recovery touchscreen
