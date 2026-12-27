@@ -10,7 +10,7 @@ Manifest repository, build guide, and device-specific change ledger for **Unoffi
 [![Telegram Support](https://img.shields.io/badge/Telegram_Support-Camellia_Lab-26A5E4?style=for-the-badge&logo=telegram&logoColor=white)](https://t.me/camellia_builds_by_sks)
 
 > [!NOTE]
-> **New in `v6.4-20261226-2224` (`FLUX v1.3`, non-OTA release pending full flash check):** Upgraded to **`FLUX 6.6 v1.3`** (`6.6.30-Flux-v1.3-gcd075ae74b41`) with **Widevine L1 (`SVP_ON_MTEE`) hardware playback** (single atomic kernel commit `a1833b3ba`), `ro.surface_flinger.protected_contents=false` (keeps blur outside DRM video while skipping blur force-client composition and PiP rounded corners on protected layers — pending flash verification for volume/PiP flashes), **MP3 decoder crash fix** (`c2.mtk.mp3.decoder` dropped in favor of AOSP's decoder), and **`0.5x` animation scale defaults**. *(Live OTA feed stays on `v6.4-20261225-0416` until flash-verified on device.)*
+> **Upcoming `v6.4` rebuild (`FLUX v1.3` @ `d936539dd`, pending device flash test before GitHub release/OTA):** Upgrades **`FLUX 6.6 v1.3`** to include the squashed single atomic Widevine L1 commit ([`e7a5ce910`](https://github.com/sksalapur/kernel_xiaomi_mt6833/commit/e7a5ce910) — adds stock BL31 `0xC20002B0` secure bank backup/restore `0x750`/`0x850` fixing stalls after screen lock/unlock, keeping `mtee_m4u_pm_get()`/`put()`), enables **flash-free true live `KawaseDualFilterV2` blur over Widevine L1 DRM video** on Mali-G57 MC2 (`ro.surface_flinger.protected_contents=true`, `ueventd.mtk.rc` `0660 system system` on `/dev/dma_heap/mtk_{svp,prot}_region*`, and [`patches/frameworks_native/`](patches/frameworks_native/) `mProtectedTextureCache`), **MP3 decoder crash fix** (`c2.mtk.mp3.decoder` dropped in favor of AOSP's decoder), and **`0.5x` animation scale defaults**. *(Supersedes the held `v6.4-20261226-2224` test build; live OTA feed stays on `v6.4-20261225-0416` until flash-verified on device.)*
 
 > [!NOTE]
 > **Previous OTA release `v6.4-20261225-0416` (`FLUX v1.2`):** Upgraded to **`FLUX 6.6 v1.2`** fixing **SD card initialization** (`cd-gpios = GPIO_ACTIVE_HIGH`, `sdcard-hlact = <0>`) plus `/devices/platform/11240000.mmc*` in `fstab.mt6833`, **excluded fingerprint navigation keys** (`uinput-fpc`/`uinput-goodix` — Power + Vol Down screenshots fix), **Bluetooth A2DP AAC VBR support**, **5 GHz DFS channel 100 refresh patch**, and **dead WAP APN proxy removal** (`10.1.89.130:8000`).
@@ -25,7 +25,7 @@ Core device features built into every release of this ROM:
 - **Prebuilt IR Blaster App (`MiRemote`):** Ships Xiaomi's `MiRemote` app out of the box (since Play Store marks older MIUI IR apps incompatible on Android 17).
 - **5G NR Standalone (SA) Support & SIM Hot-Swap:** Enables `config_telephony5gStandalone=true` plus the `mtk_5g_sa` boot helper (`AT+E5GOPT=7`) so 5G NR SA attaches reliably at boot without manual `*#*#4636#*#*` toggles (verified live on Jio True5G NR SA Band 78), alongside `config_hotswapCapable=true`.
 - **Touchscreen Support in AOSP / VoltageOS Recovery:** Enables touchscreen input inside recovery-as-boot across **`NT36672C`**, **`NT36672D`**, and **`FT8722`** panels (`c4f935356` on `FLUX` 6.6 with 5 bundled recovery touch firmwares; `c88153013f53` on legacy 4.14), paired with the `minui` DRM connector/CRTC null-guard fix (`85bcd136` in `bootable/recovery`).
-- **Widevine L1 (`SVP_ON_MTEE`) Hardware Playback (`FLUX 6.6 v1.3`):** End-to-end hardware secure decode (`c2.mtk.avc.decoder.secure`, `c2.mtk.vp9.decoder.secure`) and protected overlay display on MIUI 14 firmware (`V14.0.6.0.TKSMIXM`). Verified live on `M2103K19I` across JioHotstar (`1280x720`, `crypto=1`), Chrome (`HW_SECURE_ALL` AVC & VP9), and standalone `SurfaceView`, with MIUI 14 Camera unaffected.
+- **Widevine L1 (`SVP_ON_MTEE`) Hardware Playback & Live Blur (`FLUX 6.6 v1.3`):** End-to-end hardware secure decode (`c2.mtk.avc.decoder.secure`, `c2.mtk.vp9.decoder.secure`) and protected overlay display on MIUI 14 firmware (`V14.0.6.0.TKSMIXM`), including screen-lock/unlock survival (`e7a5ce910`), paired with flash-free live `KawaseDualFilterV2` blur over DRM video (Quick Settings, Volume slider, and PiP — via `ro.surface_flinger.protected_contents=true`, `ueventd.mtk.rc` `0660 system system`, and `patches/frameworks_native/`). Verified live on `M2103K19I` across JioHotstar *Avengers: Endgame* (`1280x720`, `crypto=1`, `1493/1481` frames + 15–22s lock/unlock), Chrome (`HW_SECURE_ALL` AVC & VP9), and standalone `SurfaceView`, with MIUI 14 Camera unaffected.
 
 ---
 
@@ -81,6 +81,7 @@ This release replaces the aging **Linux 4.14** kernel with **`FLUX` (Linux 6.6.3
 Only M2103K19I has been tested on VoltageOS 6.4. M2103K19C was tested previously by cristidclxvi on the upstream LineageOS bring-up; this does not constitute a test of this VoltageOS release.
 
 ### Hardware notes and known issues
+- **Quick Settings Blur FPS over Widevine L1 Video (~45 fps):** True live `KawaseDualFilterV2` blur over active Widevine L1 DRM video works with zero flashes (QS, Volume slider, and PiP), but dragging Quick Settings down/up can drop to **~45 fps** (`36–77 fps`, max `~43 ms`; improved ~2.2× from `~19–24 fps` / `141 ms` unpatched via `mProtectedTextureCache`). The remaining cost is MediaTek's proprietary `libgpu_aux.so` / `bltStream2.invalidate()` (`~5.4 ms/frame`) re-converting the 24 fps protected YUV video frame on every SurfaceFlinger draw, plus `KawaseDualFilterV2` (`~4.4 ms`) and `flushGL` (`~6.0 ms`). Further optimization is being investigated (passing `frameNumber` from `LayerFE.cpp` through `LayerSettings.h` to skip redundant `mUpdateProc` / `bltStream2` conversions on unchanged video frames — realistic chance to push past 45 fps into ~55–65 fps, though 90 fps is not guaranteed on Mali-G57 MC2).
 - NFC hardware is absent on `camellia` (China/India) and `camelliap` (India); this is expected, not a ROM bug. Global `camellian` and `camellianp` have NFC hardware, but global NFC is untested on Android 17.
 - MIUI Camera is verified on M2103K19I. It has not been independently verified on `camelliap` or `camellianp`.
 - FM Radio is untested on VoltageOS 6.4.
@@ -120,6 +121,7 @@ All forked platform, device, kernel, and camera trees live on branch **`voltage-
 | `packages/apps/FMRadio` | [packages_apps_FMRadio](https://github.com/sksalapur/packages_apps_FMRadio) | Fix LP64 `RDSData_Struct` size mismatch for FM RDS |
 | `packages/modules/Bluetooth` | [packages_modules_Bluetooth](https://github.com/sksalapur/packages_modules_Bluetooth) | MTK sniff-subrating guard, stray HCI event filter, multipoint A2DP reconnect |
 | `packages/modules/Wifi` | [packages_modules_Wifi](https://github.com/sksalapur/packages_modules_Wifi) | MTK `configureChip` quirk, country-code HAL fallback, SoftAP/STA channel sharing |
+| `frameworks/native` | [`patches/frameworks_native/`](patches/frameworks_native/) | Lazily cache protected external textures in `SkiaRenderEngine` (`mProtectedTextureCache`, 2 files, generic AOSP fix — cuts `GPUAUX` alloc/free from `52/53` to `0/0` during live blur over Widevine L1, zero flashes) |
 | `external/wpa_supplicant_8` | [`patches/external_wpa_supplicant_8/`](patches/external_wpa_supplicant_8/) | Refresh stale cached channel list after vendor country-code update (5 GHz DFS ch100 fix) |
 | `vendor/apn` | [`patches/vendor_apn/`](patches/vendor_apn/) | Drop dead WAP proxy `10.1.89.130:8000` (`default,supl`) |
 | `hardware/mediatek` | [LineageOS/android_hardware_mediatek](https://github.com/LineageOS/android_hardware_mediatek) | Unmodified `lineage-24.0` upstream MediaTek HAL interfaces |
@@ -145,9 +147,10 @@ All forked platform, device, kernel, and camera trees live on branch **`voltage-
    ```bash
    repo sync -c --no-clone-bundle --no-tags -j$(nproc)
    ```
-   Then apply the 2 platform patches from `voltage_camellia/patches/`:
+   Then apply the 3 platform patches from `voltage_camellia/patches/`:
    ```bash
    git clone --depth=1 -b voltage-17 https://github.com/sksalapur/voltage_camellia.git /tmp/voltage_camellia
+   git -C frameworks/native am /tmp/voltage_camellia/patches/frameworks_native/*.patch
    git -C external/wpa_supplicant_8 apply /tmp/voltage_camellia/patches/external_wpa_supplicant_8/*.patch
    git -C vendor/apn am /tmp/voltage_camellia/patches/vendor_apn/*.patch
    ```

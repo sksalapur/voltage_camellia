@@ -1,0 +1,134 @@
+From 913651bf23b874c7fcbd5990d6e4f6c54af28a64 Mon Sep 17 00:00:00 2001
+From: sksalapur <sksalapur@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 10:35:52 +0530
+Subject: [PATCH] renderengine: lazily cache protected external textures in
+ SkiaRenderEngine
+
+When ro.surface_flinger.protected_contents=true, AOSP skips
+mapExternalTextureBuffer() and mTextureCache lookups for protected
+buffers, forcing GaneshBackendTexture to recreate EGLImage and any
+vendor GPUAUX conversion buffers on every frame during blurred overlays
+(e.g., Quick Settings over Widevine L1 video).
+
+Track GPU-sampleable protected buffers in mGraphicBufferExternalRefs
+(with zero GPU allocation or context switch during overlay-only DRM
+playback) and lazily store them in a dedicated mProtectedTextureCache
+only when a protected draw actually samples them. Entries are freed in
+unmapExternalTextureBuffer() inside the protected context, keeping
+mProtectedTextureCache strictly isolated from mTextureCache to avoid
+cross-context glitches on Mali drivers.
+
+Verified on Redmi Note 10T 5G (Mali-G57 MC2, Widevine L1, KawaseDualFilterV2):
+- Per-swipe vendor GPUAUX alloc/free drops from 52/53 to 0/0.
+- drawLayersInternal (PROTECTED) drops from 31.25 ms (max 128.52 ms)
+  to 18.76 ms (max 34.07 ms); QS swipe improves from ~19-24 fps to ~45 fps.
+- Zero flashes across Quick Settings, Volume slider, and PiP mode.
+---
+ libs/renderengine/skia/SkiaRenderEngine.cpp | 51 ++++++++++++++++-----
+ libs/renderengine/skia/SkiaRenderEngine.h   |  2 +
+ 2 files changed, 42 insertions(+), 11 deletions(-)
+
+diff --git a/libs/renderengine/skia/SkiaRenderEngine.cpp b/libs/renderengine/skia/SkiaRenderEngine.cpp
+index f46ba6437a..5ffa27d7e7 100644
+--- a/libs/renderengine/skia/SkiaRenderEngine.cpp
++++ b/libs/renderengine/skia/SkiaRenderEngine.cpp
+@@ -581,15 +581,27 @@ void SkiaRenderEngine::mapExternalTextureBuffer(const sp<GraphicBuffer>& buffer,
+     if (!isThreaded()) {
+         return;
+     }
+-    // We don't attempt to map a buffer if the buffer contains protected content. In GL this is
+-    // important because GPU resources for protected buffers are much more limited. (In Vk we
+-    // simply match the existing behavior for protected buffers.)  We also never cache any
+-    // buffers while in a protected context.
++    // Track protected sampleable buffers so getOrCreateBackendTexture() can lazily cache their
++    // GaneshBackendTexture/EGLImage (and any vendor GPUAUX conversion pool) only when protected
++    // GPU composition actually happens, avoiding per-frame secure heap alloc/free overhead while
++    // adding zero cost during overlay-only DRM playback.
+     const bool isProtectedBuffer = buffer->getUsage() & GRALLOC_USAGE_PROTECTED;
+     // Don't attempt to map buffers if we're not gpu sampleable. Callers shouldn't send a buffer
+     // over to RenderEngine.
+     const bool isGpuSampleable = buffer->getUsage() & GRALLOC_USAGE_HW_TEXTURE;
+-    if (isProtectedBuffer || isProtected() || !isGpuSampleable) {
++    if (!isGpuSampleable) {
++        return;
++    }
++    if (isProtectedBuffer) {
++        if (!supportsProtectedContent()) {
++            return;
++        }
++        SFTRACE_CALL();
++        std::lock_guard<std::mutex> lock(mRenderingMutex);
++        mGraphicBufferExternalRefs[buffer->getId()]++;
++        return;
++    }
++    if (isProtected()) {
+         return;
+     }
+     SFTRACE_CALL();
+@@ -643,6 +655,7 @@ void SkiaRenderEngine::unmapExternalTextureBuffer(sp<GraphicBuffer>&& buffer) {
+ 
+         if (iter->second == 0) {
+             mTextureCache.erase(buffer->getId());
++            mProtectedTextureCache.erase(buffer->getId());
+             mGraphicBufferExternalRefs.erase(buffer->getId());
+         }
+ 
+@@ -656,11 +669,27 @@ void SkiaRenderEngine::unmapExternalTextureBuffer(sp<GraphicBuffer>&& buffer) {
+ 
+ std::shared_ptr<AutoBackendTexture::LocalRef> SkiaRenderEngine::getOrCreateBackendTexture(
+         const sp<GraphicBuffer>& buffer, bool isOutputBuffer) {
+-    // Do not lookup the buffer in the cache for protected contexts
+-    if (!isProtected()) {
+-        if (const auto& it = mTextureCache.find(buffer->getId()); it != mTextureCache.end()) {
+-            return it->second;
++    const GraphicBufferId id = buffer->getId();
++    const bool isProtectedBuffer = buffer->getUsage() & GRALLOC_USAGE_PROTECTED;
++    if (isProtected()) {
++        if (isProtectedBuffer) {
++            if (const auto& it = mProtectedTextureCache.find(id);
++                it != mProtectedTextureCache.end()) {
++                return it->second;
++            }
++            std::unique_ptr<SkiaBackendTexture> backendTexture =
++                    getActiveContext()->makeBackendTexture(buffer->toAHardwareBuffer(),
++                                                           isOutputBuffer);
++            auto ref = std::make_shared<AutoBackendTexture::LocalRef>(std::move(backendTexture),
++                                                                      mTextureCleanupMgr);
++            // Only retain buffers tracked by mapExternalTextureBuffer() so unmap frees them.
++            if (mGraphicBufferExternalRefs.find(id) != mGraphicBufferExternalRefs.end()) {
++                mProtectedTextureCache.insert({id, ref});
++            }
++            return ref;
+         }
++    } else if (const auto& it = mTextureCache.find(id); it != mTextureCache.end()) {
++        return it->second;
+     }
+     std::unique_ptr<SkiaBackendTexture> backendTexture =
+             getActiveContext()->makeBackendTexture(buffer->toAHardwareBuffer(), isOutputBuffer);
+@@ -1998,8 +2027,8 @@ void SkiaRenderEngine::dump(std::string& result) {
+         for (const auto& [id, refCounts] : mGraphicBufferExternalRefs) {
+             StringAppendF(&result, "- 0x%" PRIx64 " - %d refs \n", id, refCounts);
+         }
+-        StringAppendF(&result, "RenderEngine AHB/BackendTexture cache size: %zu\n",
+-                      mTextureCache.size());
++        StringAppendF(&result, "RenderEngine AHB/BackendTexture cache size: %zu (protected: %zu)\n",
++                      mTextureCache.size(), mProtectedTextureCache.size());
+         StringAppendF(&result, "Dumping buffer ids...\n");
+         // TODO(178539829): It would be nice to know which layer these are coming from and what
+         // the texture sizes are.
+diff --git a/libs/renderengine/skia/SkiaRenderEngine.h b/libs/renderengine/skia/SkiaRenderEngine.h
+index 4bf7d55496..6bb0ceb58d 100644
+--- a/libs/renderengine/skia/SkiaRenderEngine.h
++++ b/libs/renderengine/skia/SkiaRenderEngine.h
+@@ -234,6 +234,8 @@ private:
+             GUARDED_BY(mRenderingMutex);
+     std::unordered_map<GraphicBufferId, std::shared_ptr<AutoBackendTexture::LocalRef>> mTextureCache
+             GUARDED_BY(mRenderingMutex);
++    std::unordered_map<GraphicBufferId, std::shared_ptr<AutoBackendTexture::LocalRef>>
++            mProtectedTextureCache GUARDED_BY(mRenderingMutex);
+     AutoBackendTexture::CleanupManager mTextureCleanupMgr GUARDED_BY(mRenderingMutex);
+ 
+     // Alphabetical by type name
+-- 
+2.43.0
+
