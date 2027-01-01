@@ -1,11 +1,11 @@
-VoltageOS 6.4 (2026-12-27) — camellia (FLUX 6.6 v1.3)
+VoltageOS 6.4 (2027-01-01) — camellia (FLUX 6.6 v1.4)
 =======================================================
-- Upgraded to FLUX 6.6 v1.3 (6.6.30-Flux-v1.3-gd936539dd07c, optional AnyKernel3 KSU v1.3 zip)
-- Fixed Widevine L1 (SVP_ON_MTEE) hardware playback & lock/unlock resume (atomic commit e7a5ce910)
-- Enabled flash-free live KawaseDualFilterV2 blur over L1 DRM video (ueventd 0660 + mProtectedTextureCache)
-- Note: QS drag blur drops to ~45 fps only while a DRM video is actively playing (normal QS stays 90 fps)
-- Fixed MP3 pause/resume crashes by dropping c2.mtk.mp3.decoder (fieldmar / PawelKowalsky / cristidclxvi)
-- Defaulted all three animation scales to 0.5x (applied_v2 migration for 1.0x/0.6x installs)
-- Testing note: verified only on M2103K19I; not final — testers welcome to report any DRM issues
-- Carries forward SD card fix (11240000.mmc*), excluded FP nav keys, BT AAC VBR, DFS ch100, dead APN removal
-- Core features: MIUI 14 Camera + Aperture, MiRemote, 5G NR SA (mtk_5g_sa) + hot-swap, recovery touchscreen
+- Upgraded kernel to FLUX 6.6 v1.4 (6.6.30-Flux-v1.4-g537a021e5a1f, 278 modules; optional KSU v1.4 & SukiSU+SUSFS v1.4 zips)
+- Added CONFIG_DEBUG_INFO_BTF, Cortex-A76 KCFLAGS, MTK_SCHED_VIP_TASK, HW_AFDBM, RCU_LAZY/NOCB, THP=madvise
+- Added /proc/gpufreqv2/{vgpu_offset,gpu_max_freq} and hardened fix_custom_freq_volt (EINVAL instead of panic; companion flux-gpu-tuner v1.0)
+- Fuel-gauge hardening (edda47bd9 + 537a021e5a1f) — possible fix for heavy-load drops to 1%, untested on affected devices
+- Fixed MIUI Camera 10x zoom crash (vendor.camera.sensesr.bypass=1 + vendor_camera_sensesr_prop SELinux rule)
+- Upgraded Widevine L1 live blur v3 -> v5 (frameNumber reuse) + EXPENSIVE_RENDERING 955 MHz GPU boost (~48-54 fps stock / ~63 fps avg boost)
+- Defaulted Always-On Display (AOD) off for camellia's IPS LCD (config_dozeAlwaysOnEnabled=false)
+- Carries forward Widevine L1 (e7a5ce910 + ueventd 0660), MP3 crash fix, 0.5x animations, SD card fix, excluded FP nav keys, BT AAC VBR, DFS ch100, dead APN removal
+- Testing note: verified on M2103K19I only; only FLUX-SukiSU was individually boot-tested on 537a021e5a1f
