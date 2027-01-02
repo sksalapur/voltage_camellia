@@ -9,8 +9,8 @@ Manifest repository, build guide, and device-specific change ledger for **Unoffi
 
 [![Telegram Support](https://img.shields.io/badge/Telegram_Support-Camellia_Lab-26A5E4?style=for-the-badge&logo=telegram&logoColor=white)](https://t.me/camellia_builds_by_sks)
 
-> [!WARNING]
-> **Testing Status (`v6.4-20270101-1228` & `FLUX 6.6 v1.4`):** Tested only on **`M2103K19I` (`camellia`, India)** so far. The `mtk_battery` fuel-gauge changes inside `FLUX 6.6 v1.4` (`537a021e5a1f`) are a **possible fix** for reported heavy-load drops to `1%` and have **not yet been tested on affected devices**. Only `FLUX-SukiSU` was individually boot-tested on `537a021e5a1f`; `FLUX-base` and `FLUX-KSU` are built from the same commit. Paid Amazon Prime Video and Netflix remain untested on this maintainer's device (verified on JioHotstar, Chrome `HW_SECURE_ALL`, and Prime Video trailer).
+> [!NOTE]
+> **Testing Status:** Verified on **`M2103K19I` (`camellia`, India)**; `camellian` / `camelliap` / `camellianp` remain unverified. Widevine L1 playback was tested on JioHotstar, Chrome (`HW_SECURE_ALL`), and a Prime Video trailer (paid Prime Video / Netflix untested). In `FLUX 6.6 v1.4` (`537a021e5a1f`), `FLUX-SukiSU` was boot-tested (`FLUX-base` and `FLUX-KSU` come from the same commit), and the `mtk_battery` changes are experimental (not yet confirmed on devices seeing heavy-load drops to `1%`).
 
 > [!NOTE]
 > **New in `v6.4-20270101-1228` (since `v6.4-20261227-0424`):**
